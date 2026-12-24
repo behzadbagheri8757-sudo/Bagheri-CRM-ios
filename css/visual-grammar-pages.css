@@ -1972,3 +1972,97 @@ html[data-theme="dark"] #main .rp-hero-unit,html[data-theme="dark"] #main .rp-ca
 #main .rp-export-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--vg-color-border);border-radius:11px;background:var(--vg-color-surface);color:var(--vg-color-primary);font:inherit;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 #main .rp-export-btn:active{transform:scale(.97);}
 @media print{#main .rp-page-header .rp-export-btn,#main .rp-seg,#main .rp-range,#nav,.bottom-nav{display:none!important;}#main .rp-page{padding-bottom:0!important;}#main .rp-card,#main .rp-executive{break-inside:avoid;box-shadow:none!important;}}
+
+
+/* Reports — Persian-first visual unification pass */
+#main .rp-page{
+  gap:18px;
+  padding:4px 0 calc(148px + env(safe-area-inset-bottom,0px));
+  color:var(--vg-color-text);
+}
+#main .rp-page-header{
+  align-items:center;
+  padding:4px 2px 8px;
+  gap:10px;
+}
+#main .rp-kicker{
+  direction:rtl;
+  text-align:right;
+  letter-spacing:0;
+  font-size:11px;
+  line-height:1.6;
+  font-weight:700;
+  color:var(--vg-color-primary);
+}
+#main .rp-page-header h1{font-size:22px;letter-spacing:0;line-height:1.5;}
+#main .rp-page-header p{font-size:11px;line-height:1.8;}
+#main .rp-export-btn{
+  min-height:40px;
+  padding:0 13px;
+  border:1px solid var(--vg-color-border);
+  border-radius:14px;
+  box-shadow:none;
+  font-size:12px;
+}
+#main .rp-executive,
+#main .rp-card{
+  background:var(--vg-color-surface);
+  border:1px solid var(--vg-color-border);
+  border-radius:22px;
+  box-shadow:0 2px 12px rgba(20,35,55,.035);
+}
+#main .rp-executive{padding:18px;}
+#main .rp-exec-heading{margin-bottom:14px;}
+#main .rp-exec-heading h2{font-size:19px;line-height:1.55;letter-spacing:0;}
+#main .rp-exec-heading p{font-size:12px;line-height:1.8;}
+#main .rp-exec-count{border-radius:12px;padding:7px 10px;font-size:11px;white-space:nowrap;}
+#main .rp-kpi-grid{gap:9px;}
+#main .rp-kpi{
+  border:1px solid var(--vg-color-divider);
+  border-radius:17px;
+  box-shadow:none;
+  padding:13px 12px 11px;
+}
+#main .rp-kpi-top{font-size:12px;}
+#main .rp-kpi-value{gap:6px;}
+#main .rp-kpi-value strong{letter-spacing:0;font-size:clamp(20px,5.2vw,26px);}
+#main .rp-kpi-value small{font-size:11px;}
+#main .rp-kpi-foot{font-size:11px;line-height:1.7;}
+#main .rp-spark{flex-basis:54px;width:54px;}
+#main .rp-exec-foot{font-size:11px;line-height:1.8;}
+#main .rp-period-compare{font-size:11px;}
+#main .rp-card{padding:16px;}
+#main .rp-card:has(>.rp-sec-head){margin-top:42px;}
+#main .rp-card>.rp-sec-head{inset-inline:16px;}
+#main .rp-sec-title{font-size:15px!important;font-weight:700!important;line-height:1.6;}
+#main .rp-chart-hint,#main .rp-note,#main .rp-context{font-size:12px;line-height:1.85;}
+#main .rp-trend{padding:16px 14px 14px;}
+#main .rp-readout{gap:7px 12px;}
+#main .rp-readout-val{font-size:14px;}
+#main .rp-insight{border-radius:15px;padding:13px;background:var(--vg-color-surface-soft);}
+#main .rp-insight strong{font-size:13px;line-height:1.6;}
+#main .rp-insight p{font-size:12px;line-height:1.9;}
+#main .rp-sort-controls{border-radius:14px;padding:4px;}
+#main .rp-sort-btn{min-height:38px;border-radius:11px;font-size:12px;}
+#main .rp-table{font-size:12px;min-width:0;}
+#main .rp-table th,#main .rp-table td{padding:12px 5px;}
+#main .rp-visit-hero strong{font-size:22px;}
+#main .rp-visit-hero span{font-size:11px;line-height:1.7;}
+#main .rp-granularity{border-radius:13px;padding:4px;}
+#main .rp-granularity button{min-height:34px;border-radius:10px;font-size:11px;}
+#main .rp-page :is(button,a,[role="button"]){-webkit-tap-highlight-color:transparent;}
+@media(max-width:390px){
+  #main .rp-page{gap:16px;padding-bottom:calc(158px + env(safe-area-inset-bottom,0px));}
+  #main .rp-executive{padding:14px;border-radius:20px;}
+  #main .rp-kpi{padding:11px 10px 9px;border-radius:15px;}
+  #main .rp-kpi-foot{font-size:10px;}
+  #main .rp-card{padding:14px;border-radius:20px;}
+  #main .rp-card:has(>.rp-sec-head){margin-top:40px;}
+  #main .rp-card>.rp-sec-head{inset-inline:14px;}
+  #main .rp-page-header h1{font-size:20px;}
+  #main .rp-export-btn{padding:0 10px;font-size:11px;}
+}
+@media print{
+  #main .rp-page{padding-bottom:0!important;}
+  #main .rp-executive,#main .rp-card{border:1px solid #ddd!important;border-radius:12px!important;box-shadow:none!important;background:#fff!important;}
+}
