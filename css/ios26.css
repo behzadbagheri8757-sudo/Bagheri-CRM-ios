@@ -104,7 +104,7 @@
   .confirm-overlay .confirm-message{white-space:pre-line;overflow-wrap:anywhere;max-height:46dvh;overflow:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:0s!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   html:root{--vg-glass-tint:var(--vg-color-surface);--vg-glass-blur:none;--vg-color-divider:currentColor}
@@ -227,12 +227,12 @@
 }
 @media screen {
   #main .rp-row .rp-row-title{white-space:normal;overflow-wrap:anywhere;line-height:1.6}
-  html #modalRoot .sheet button.chip-opt:is([data-days],[data-pp-days],[data-dp-days]),html #modalRoot .sheet .chip-wrap>.chip-opt{min-height:44px}
+  html #modalRoot .sheet button.chip-opt:is([data-days],[data-pp-days],[data-dp-days]),html #modalRoot .sheet .chip-wrap>.chip-opt{min-height:44px!important}
 }
 @media screen {
  #modalRoot .sheet:has(.customer-start){background:var(--vg-color-bg);display:flex;flex-direction:column;overflow:hidden}
  #modalRoot .sheet.form-sheet:has(.customer-start){height:min(84dvh,780px);min-height:0;padding:0 16px max(16px,env(safe-area-inset-bottom))}
- #modalRoot .sheet:has(.customer-start)>.close-x,#modalRoot .inv-sheet-host>.close-x,#modalRoot .customer-start select[hidden]{display:none}
+ #modalRoot .sheet:has(.customer-start)>.close-x,#modalRoot .inv-sheet-host>.close-x,#modalRoot .customer-start select[hidden]{display:none!important}
  #modalRoot .customer-start{display:flex;min-height:0;flex-direction:column;gap:12px}
  #modalRoot .inv-sheet-host .customer-start{padding:calc(10px + env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
  #modalRoot .start-head{display:flex;align-items:center;justify-content:space-between}
@@ -260,7 +260,7 @@
  #modalRoot .inv-sheet-v2 .inv-add-line{background:var(--vg-color-primary-soft);color:var(--vg-color-primary);justify-content:center;min-height:52px;font-weight:650}
  #modalRoot .inv-items-card{border:0;border-radius:17px;overflow:hidden}
  #modalRoot .sheet.form-sheet:has(.visit-hdr){background:var(--vg-color-bg);min-height:0;max-height:calc(96dvh - env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
- #modalRoot .form-sheet .visit-hdr{height:auto;min-height:74px;padding-block:10px;margin-bottom:12px;background:var(--vg-color-bg)}
+ #modalRoot .form-sheet .visit-hdr{height:auto;min-height:74px;padding-block:10px;margin-bottom:12px;background:var(--vg-color-bg)!important}
  #modalRoot .visit-hdr::before{display:none}
  #modalRoot .visit-hdr .visit-hdr-kicker{font-size:17px;font-weight:650;color:var(--vg-color-text)}
  #modalRoot .visit-hdr .visit-hdr-name,#modalRoot .form-sheet .visit-precontext-title{display:none}
@@ -283,7 +283,7 @@
  #modalRoot .inv-sheet-v2 .inv-line-field-label{font-size:14px;font-weight:500}
  #modalRoot .inv-sheet-v2 .inv-line-name,#modalRoot .inv-picker-list .prod-drop-name{font-size:16px;font-weight:600}
  #modalRoot .inv-picker-list :is(.prod-drop-stock,.prod-drop-hint){font-size:13px;color:var(--vg-color-text-secondary)}
- #modalRoot .inv-sheet-v2 .inv-items-card>#add-row{background:var(--vg-color-primary-soft);min-height:52px;color:var(--vg-color-primary)}
+ #modalRoot .inv-sheet-v2 .inv-items-card>#add-row{background:var(--vg-color-primary-soft)!important;min-height:52px;color:var(--vg-color-primary)}
  #modalRoot .inv-sheet-v2 .inv-customer-selected-name{white-space:normal;overflow-wrap:anywhere}
  html[data-theme=dark] #modalRoot .inv-sheet-v2 .inv-add-line-icon{color:#102137}
  #modalRoot .form-sheet .visit-hdr{margin-bottom:4px}

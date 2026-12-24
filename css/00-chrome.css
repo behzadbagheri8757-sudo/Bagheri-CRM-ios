@@ -1,6 +1,6 @@
 /* Initial scroll/title state before nav.js runs: title fully visible, no blur. */
 :root{--title-progress:0;}
-header{position:sticky;top:0;z-index:30;--header-progress:0;--hdr-fade:28px;box-sizing:border-box;padding-inline:16px;padding-block-start:env(safe-area-inset-top,0px);padding-block-end:0;height:calc(56px + env(safe-area-inset-top,0px));text-align:start;color:var(--vg-color-text);background:transparent ;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0 ;box-shadow:none ;}
+header{position:sticky;top:0;z-index:30;--header-progress:0;--hdr-fade:28px;box-sizing:border-box;padding-inline:16px;padding-block-start:env(safe-area-inset-top,0px);padding-block-end:0;height:calc(56px + env(safe-area-inset-top,0px));text-align:start;color:var(--vg-color-text);background:transparent !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0 !important;box-shadow:none !important;}
 header.header-root{padding-block-start:env(safe-area-inset-top,0px);}
 header::before{content:"";position:absolute;top:0;left:0;right:0;bottom:calc(-1 * var(--hdr-fade));z-index:-1;pointer-events:none;background:transparent;backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,rgba(0,0,0,.6) 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,rgba(0,0,0,.6) 80%,transparent 100%);}
 header h1{margin:0;position:absolute;top:calc(env(safe-area-inset-top,0px) + 13px);left:50%;transform:translateX(-50%);width:calc(100% - 120px);max-width:calc(100% - 120px);padding:0;box-sizing:border-box;font-weight:600;letter-spacing:.1px;line-height:1.22;color:var(--vg-color-text);font-size:17px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:var(--title-progress,0);filter:blur(calc((1 - var(--title-progress,0)) * 2px));}
@@ -17,7 +17,7 @@ button.app-back .app-back-txt{display:none;}
 .hdr-add{inset-inline-end:8px;}
 body.keyboard-open .hdr-add,
 body.modal-open .hdr-add{opacity:0;pointer-events:none;}
-#fab.fab{display:none ;}
+#fab.fab{display:none !important;}
 html[data-theme="dark"] header::before{background:transparent;}
 @media (prefers-reduced-transparency: reduce){header{background:var(--vg-color-surface) !important;}header::before{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--vg-color-surface);}}
 
