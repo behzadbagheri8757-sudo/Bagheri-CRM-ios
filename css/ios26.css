@@ -115,20 +115,20 @@
 @media screen {
   /* Keep the actions over the toolbar, outside the scrolling ledger. */
   body:has(.dashboard-shell) header.header-root #header-date{display:none}
-  #main .dashboard-shell .dash-quick-actions-dock{
+  body > .dash-quick-actions-dock{
     top:calc(env(safe-area-inset-top,0px) + 5px);bottom:auto;inset-inline-end:12px;
     z-index:36;
   }
-  #main .dash-glass-capsule{
+  body > .dash-quick-actions-dock .dash-glass-capsule{
     --qa-h-bar:46px;--qa-w-closed:138px;--qa-w-compact:46px;
     transform-origin:top left;background:var(--vg-color-surface);padding:0;
     color:var(--vg-color-primary);box-shadow:0 2px 8px #0001;
   }
-  #main .dash-glass-capsule[data-open=true]{
+  body > .dash-quick-actions-dock .dash-glass-capsule[data-open=true]{
     padding:5px;max-height:calc(100dvh - 100px - env(safe-area-inset-top,0px));overflow-y:auto;
     box-shadow:0 8px 26px #0002
   }
-  #main .dash-glass-trigger{color:inherit}
+  body > .dash-quick-actions-dock .dash-glass-trigger{color:inherit}
   #main .dashboard-shell .dash-commitments>.cm-cards:last-child{margin-bottom:0}
   #main .dashboard-shell .bp-dashboard-snapshot-grid .bp-dashboard-snapshot-item:nth-child(3){
     border-inline-start:1px solid #ffffff36;padding-inline-start:18px

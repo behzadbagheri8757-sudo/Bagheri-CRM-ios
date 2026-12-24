@@ -23,7 +23,7 @@ input[placeholder*="جستجو"]{border-radius:var(--vg-radius-control);font-siz
              box-shadow 220ms ease,
              min-height var(--bn-minimize-duration) cubic-bezier(.22,1,.36,1),
              padding-block var(--bn-minimize-duration) cubic-bezier(.22,1,.36,1);}
-.bottom-nav[hidden]{display:none ;}
+.bottom-nav[hidden]{display:none !important;}
 .bottom-nav-item{position:relative;z-index:1;isolation:isolate;overflow:visible;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:calc(48px - (10px * var(--bn-minimize-progress)));padding:calc(4px - (1px * var(--bn-minimize-progress))) 2px;border:none;border-radius:0;background:transparent;color:var(--vg-color-text-muted);text-decoration:none;font-family:inherit;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color var(--ios-control) var(--ios-ease-out),
              transform var(--ios-touch) var(--ios-ease-out),
              opacity var(--ios-touch) ease,
@@ -135,10 +135,10 @@ button[data-toggle-check]{min-height:44px;min-width:44px;}
 .tx-row-amount,
 .customer-row-balance-value{color:var(--vg-color-text);font-weight:var(--vg-weight-value);font-variant-numeric:tabular-nums;}
 a.ledger-row:active{background:var(--vg-color-surface-soft);}
-.accent-olive,.sub.accent-olive,.customer-list-row .sub.accent-olive{color:var(--vg-color-success);}
+.accent-olive{color:var(--vg-color-success) !important;}
 .accent-rust,
-.accent-red,.sub.accent-red,.customer-list-row .sub.accent-red{color:var(--vg-color-danger);}
-.accent-amber,.sub.accent-amber,.customer-list-row .sub.accent-amber{color:var(--vg-color-warning);}
+.accent-red{color:var(--vg-color-danger) !important;}
+.accent-amber{color:var(--vg-color-warning) !important;}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--vg-space-related);margin-top:var(--vg-space-group);}
 /* Toast stack (see js/ui.js). Top-aligned iOS HUD. */
 .toast-stack{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;bottom:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none;z-index:115;}  /* above sheets (60), shamsi date picker (110) and bp-qv (90); below confirm dialogs (120) */
