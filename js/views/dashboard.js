@@ -75,11 +75,16 @@
   }
 
   function bindQuickActions(root) {
+    // Dispose the previous body-level dock before querying the freshly rendered one.
+    if (global.__dashGlassCapsuleCleanup) {
+      var previousCleanup = global.__dashGlassCapsuleCleanup;
+      global.__dashGlassCapsuleCleanup = null;
+      previousCleanup();
+    }
     const capsule = root.querySelector('.dash-glass-capsule');
     if (!capsule) return;
     const trigger = capsule.querySelector('.dash-glass-trigger');
     const actions = capsule.querySelector('.dash-glass-actions');
-    if (global.__dashGlassCapsuleCleanup) global.__dashGlassCapsuleCleanup();
 
     /* Dim overlay lives on <body>, not inside the dock, so no transformed ancestor
        can clip it. Its bottom edge stops at the tab bar, so the bar is never dimmed. */
@@ -163,6 +168,9 @@
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
       if (window.visualViewport) window.visualViewport.removeEventListener('scroll', onScroll);
+      // The dock is portalled to <body>; remove it with the dashboard lifecycle.
+      var dock = document.querySelector('body > .dash-quick-actions-dock');
+      if (dock) dock.remove();
     };
   }
 
@@ -718,7 +726,11 @@
      bindMonthlyTarget(root, function () { renderInto(root, isStale, ctx); });
     bindNamedOneOffDashboard(root);
     bindActionQueueToggle(root);
-    bindQuickActions(root);
+    // Viewport chrome must not live inside the page that the router translates.
+    // A transform on #main otherwise becomes the containing block for position:fixed.
+    var quickDock = root.querySelector('.dash-quick-actions-dock');
+    if (quickDock && quickDock.parentNode !== document.body) document.body.appendChild(quickDock);
+    bindQuickActions(document.body);
     bindAttentionLink(root, ctx);
     if (typeof PromiseUI !== 'undefined') PromiseUI.bindDashboard(root);
     if (typeof DeliveryUI !== 'undefined') DeliveryUI.bindDashboard(root);
@@ -870,6 +882,11 @@
       cancelled = true;
       if (typeof ViewHost !== 'undefined' && ViewHost.clearRefresh) ViewHost.clearRefresh(refreshToken);
       refreshToken = null;
+      if (global.__dashGlassCapsuleCleanup) {
+        var cleanupQuickActions = global.__dashGlassCapsuleCleanup;
+        global.__dashGlassCapsuleCleanup = null;
+        cleanupQuickActions();
+      }
       if (nav) nav.style.display = '';
       root.innerHTML = '';
     };
