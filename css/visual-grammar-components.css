@@ -18,12 +18,12 @@ input[placeholder*="جستجو"]{border-radius:var(--vg-radius-control);font-siz
 .prospect-result-card,
 .cust-summary{border-radius:var(--vg-radius-soft);}
 .sheet{border-radius:var(--vg-radius-raised) var(--vg-radius-raised) 0 0;}
-.bottom-nav{--bn-minimize-progress:0;--bn-minimize-duration:180ms;position:fixed !important;top:auto !important;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;box-sizing:border-box;overflow:hidden;display:flex;align-items:stretch;justify-content:space-around;min-height:calc(60px - (14px * var(--bn-minimize-progress)));padding:calc(6px - (2px * var(--bn-minimize-progress))) 10px;border-radius:999px;background:var(--vg-glass-sheen),var(--vg-glass-tint);border:0.5px solid var(--vg-glass-border);box-shadow:var(--vg-glass-rim),0 6px 18px rgba(15,23,42,.10),
+.bottom-nav{--bn-minimize-progress:0;--bn-minimize-duration:180ms;position:fixed ;top:auto ;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;box-sizing:border-box;overflow:hidden;display:flex;align-items:stretch;justify-content:space-around;min-height:calc(60px - (14px * var(--bn-minimize-progress)));padding:calc(6px - (2px * var(--bn-minimize-progress))) 10px;border-radius:999px;background:var(--vg-glass-sheen),var(--vg-glass-tint);border:0.5px solid var(--vg-glass-border);box-shadow:var(--vg-glass-rim),0 6px 18px rgba(15,23,42,.10),
     0 2px 6px rgba(15,23,42,.06);-webkit-backdrop-filter:var(--vg-glass-blur);backdrop-filter:var(--vg-glass-blur);-webkit-overflow-scrolling:auto;transform-origin:center bottom;transition:background-color 220ms ease,
              box-shadow 220ms ease,
              min-height var(--bn-minimize-duration) cubic-bezier(.22,1,.36,1),
              padding-block var(--bn-minimize-duration) cubic-bezier(.22,1,.36,1);}
-.bottom-nav[hidden]{display:none !important;}
+.bottom-nav[hidden]{display:none ;}
 .bottom-nav-item{position:relative;z-index:1;isolation:isolate;overflow:visible;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:calc(48px - (10px * var(--bn-minimize-progress)));padding:calc(4px - (1px * var(--bn-minimize-progress))) 2px;border:none;border-radius:0;background:transparent;color:var(--vg-color-text-muted);text-decoration:none;font-family:inherit;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color var(--ios-control) var(--ios-ease-out),
              transform var(--ios-touch) var(--ios-ease-out),
              opacity var(--ios-touch) ease,
@@ -135,10 +135,10 @@ button[data-toggle-check]{min-height:44px;min-width:44px;}
 .tx-row-amount,
 .customer-row-balance-value{color:var(--vg-color-text);font-weight:var(--vg-weight-value);font-variant-numeric:tabular-nums;}
 a.ledger-row:active{background:var(--vg-color-surface-soft);}
-.accent-olive{color:var(--vg-color-success) !important;}
+.accent-olive,.sub.accent-olive,.customer-list-row .sub.accent-olive{color:var(--vg-color-success);}
 .accent-rust,
-.accent-red{color:var(--vg-color-danger) !important;}
-.accent-amber{color:var(--vg-color-warning) !important;}
+.accent-red,.sub.accent-red,.customer-list-row .sub.accent-red{color:var(--vg-color-danger);}
+.accent-amber,.sub.accent-amber,.customer-list-row .sub.accent-amber{color:var(--vg-color-warning);}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--vg-space-related);margin-top:var(--vg-space-group);}
 /* Toast stack (see js/ui.js). Top-aligned iOS HUD. */
 .toast-stack{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;bottom:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none;z-index:115;}  /* above sheets (60), shamsi date picker (110) and bp-qv (90); below confirm dialogs (120) */
@@ -253,7 +253,7 @@ html[data-theme="dark"] .ios-seg.ios-seg>.ios-seg-item.ios-on{background:transpa
 
 /* ---- inline field errors (see setFieldError in js/ui.js) ---- */
 .field-error{color:var(--vg-color-danger, #FF3B30);font-size:13px;line-height:1.35;margin:6px 4px 0;}
-.is-invalid{box-shadow:inset 0 0 0 1.5px var(--vg-color-danger, #FF3B30) !important;}
+.is-invalid{box-shadow:inset 0 0 0 1.5px var(--vg-color-danger, #FF3B30) ;}
 
 /* v182 — neutral glass, light theme only. Identical to .dash-glass-capsule. */
 html:not([data-theme="dark"]) .bottom-nav{background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 45%),linear-gradient(180deg,rgba(120,135,160,.16),rgba(120,135,160,.08));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-color:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.6),0 8px 22px rgba(15,23,42,.14),0 1px 3px rgba(15,23,42,.08);}

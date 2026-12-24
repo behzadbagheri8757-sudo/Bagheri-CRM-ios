@@ -18,7 +18,7 @@ p{margin:0 0 1em;}
 @media (prefers-reduced-motion:reduce){
 *,
 *::before,
-*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms ;}
 }
 :root{--vg-color-bg-system:#F2F2F7;}
 html.vg-canvas-grouped{background:var(--vg-color-bg);}
@@ -46,7 +46,7 @@ html.theme-transition,
 html.theme-transition *{transition:background-color 180ms ease,
              color 180ms ease,
              border-color 180ms ease,
-             box-shadow 180ms ease !important;}
+             box-shadow 180ms ease ;}
 html[data-theme="dark"] .sheet-handle{background:rgba(255,255,255,.16);}
 html[data-theme="dark"] .more-sheet-handle{background:rgba(255,255,255,.16);}
 html[data-theme="dark"] .more-sheet-title{color:var(--vg-color-text);}
@@ -147,7 +147,7 @@ html[data-theme="dark"] .prospect-daily-target .pdt-caption,
 html[data-theme="dark"] .prospect-daily-target .pdt-of{color:var(--vg-color-text-muted);}
 html[data-theme="dark"] .q-title{color:var(--vg-color-primary);}
 html[data-theme="dark"] .q-block{border-color:var(--vg-color-divider);}
-html[data-theme="dark"] .gc-title{color:var(--vg-color-text) !important;}
+html[data-theme="dark"] .gc-title{color:var(--vg-color-text) ;}
 html[data-theme="dark"] .gc-title-line{background:var(--vg-color-divider);}
 html[data-theme="dark"] .gc-seg{background:rgba(255,255,255,.07);}
 html[data-theme="dark"] .gc-seg-btn{color:var(--vg-color-text-muted);}
@@ -164,7 +164,7 @@ html[data-theme="dark"] .action-urgency-critical{color:var(--vg-color-danger);ba
 html[data-theme="dark"] .action-urgency-high{color:#FF9A78;background:rgba(255,92,53,.16);}
 html[data-theme="dark"] .action-urgency-medium{color:var(--vg-color-primary);background:var(--vg-color-primary-soft);}
 html[data-theme="dark"] .action-urgency-low{color:var(--vg-color-neutral);background:var(--vg-color-neutral-soft);}
-html[data-theme="dark"] .watch-severity-high{color:#FF6973 !important;background:rgba(250,57,70,.15);}
+html[data-theme="dark"] .watch-severity-high{color:#FF6973 ;background:rgba(250,57,70,.15);}
 html[data-theme="dark"] .dash-action-toggle{border-color:rgba(255,255,255,.14);color:var(--vg-color-warning);}
 html[data-theme="dark"] .settings-warn{color:var(--accent-dark);background:var(--vg-color-warning-soft);}
 html[data-theme="dark"] .auto-backup-row{border-bottom-color:var(--vg-color-divider);}
