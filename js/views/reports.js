@@ -669,7 +669,7 @@
       {label:'مطالبات باز',value:splitBig(debt),meta:'مانده فعلی مشتریان',series:[],cls:'debt'},
       {label:'ویزیت‌ها',value:{num:fa(visits.visits),unit:'ویزیت'},meta:visits.previous!=null ? (visits.previousZero ? 'دوره قبل بدون ویزیت' : (visits.previousDelta>0?'↑ ':visits.previousDelta<0?'↓ ':'')+faNum(Math.abs(visits.previousDelta||0),1)+'٪ نسبت به دوره قبل') : (visits.visits ? faNum(visits.linked/visits.visits*100,1)+'٪ منجر به فاکتور' : 'بدون ویزیت ثبت‌شده'),series:visits.series||[],cls:'visits'}
     ];
-    return '<section class="rp-executive" aria-label="خلاصه مدیریتی"><div class="rp-exec-heading"><div><div class="rp-kicker">BUSINESS OVERVIEW</div><h2>نمای کلی عملکرد</h2><p>وضعیت کسب‌وکار در '+esc(PERIOD_LABEL[reportPeriod])+'</p></div><div class="rp-exec-count">'+fa(count)+' فاکتور</div></div><div class="rp-kpi-grid">'+cards.map(function(c){return '<article class="rp-kpi rp-kpi-'+c.cls+'"><div class="rp-kpi-top"><span>'+c.label+'</span><span class="rp-kpi-mark"></span></div><div class="rp-kpi-value"><strong>'+c.value.num+'</strong><small>'+c.value.unit+'</small></div><div class="rp-kpi-foot"><span>'+c.meta+'</span>'+sparkline(c.series)+'</div></article>';}).join('')+'</div><div class="rp-exec-foot"><span>میانگین هر فاکتور</span><strong>'+compact(avg)+' تومان</strong><span class="rp-period-compare">'+(cmp ? esc(cmp.text) : 'مقایسه دوره‌ای برای این بازه در دسترس نیست')+'</span></div></section>';
+    return '<section class="rp-executive" aria-label="خلاصه مدیریتی"><div class="rp-exec-heading"><div><div class="rp-kicker">خلاصه مدیریتی</div><h2>نمای کلی عملکرد</h2><p>وضعیت کسب‌وکار در '+esc(PERIOD_LABEL[reportPeriod])+'</p></div><div class="rp-exec-count">'+fa(count)+' فاکتور</div></div><div class="rp-kpi-grid">'+cards.map(function(c){return '<article class="rp-kpi rp-kpi-'+c.cls+'"><div class="rp-kpi-top"><span>'+c.label+'</span><span class="rp-kpi-mark"></span></div><div class="rp-kpi-value"><strong>'+c.value.num+'</strong><small>'+c.value.unit+'</small></div><div class="rp-kpi-foot"><span>'+c.meta+'</span>'+sparkline(c.series)+'</div></article>';}).join('')+'</div><div class="rp-exec-foot"><span>میانگین هر فاکتور</span><strong>'+compact(avg)+' تومان</strong><span class="rp-period-compare">'+(cmp ? esc(cmp.text) : 'مقایسه دوره‌ای برای این بازه در دسترس نیست')+'</span></div></section>';
   }
 
   function insightsHtml(trend, topCust, visits, low, zero, negative, debt) {
@@ -691,7 +691,7 @@
 
   function visitAnalysisHtml(v) {
     const pct=v.visits ? v.linked/v.visits*100 : 0;
-    return '<section class="rp-card rp-visit-analysis"><div class="rp-sec-head"><div><h3 class="rp-sec-title">عملکرد ویزیت‌ها</h3><div class="rp-chart-hint">اتصال ویزیت ثبت‌شده به فاکتور همان مشتری</div></div></div><div class="rp-visit-hero"><div><strong>'+fa(v.visits)+'</strong><span>کل ویزیت‌ها</span></div><div><strong>'+fa(v.linked)+'</strong><span>منجر به فاکتور</span></div><div><strong>'+faNum(pct,1)+'٪</strong><span>نرخ تبدیل</span></div></div><div class="rp-conversion-track"><span style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></span></div><p class="rp-note">فقط فاکتورهایی شمرده شده‌اند که visitId معتبر و قابل اتصال به ویزیت همان مشتری دارند.</p></section>';
+    return '<section class="rp-card rp-visit-analysis"><div class="rp-sec-head"><div><h3 class="rp-sec-title">عملکرد ویزیت‌ها</h3><div class="rp-chart-hint">اتصال ویزیت ثبت‌شده به فاکتور همان مشتری</div></div></div><div class="rp-visit-hero"><div><strong>'+fa(v.visits)+'</strong><span>کل ویزیت‌ها</span></div><div><strong>'+fa(v.linked)+'</strong><span>منجر به فاکتور</span></div><div><strong>'+faNum(pct,1)+'٪</strong><span>نرخ تبدیل</span></div></div><div class="rp-conversion-track"><span style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></span></div><p class="rp-note">فقط فاکتورهایی شمرده شده‌اند که شناسهٔ معتبر و قابل اتصال به ویزیت همان مشتری دارند.</p></section>';
   }
 
   function customerLeaderboardHtml(invs, returns, netTotal, debtors) {
@@ -1369,7 +1369,7 @@
   function drawPage(root) {
     root.innerHTML =
       '<div class="rp-page">' +
-      '<div class="rp-page-header"><div><div class="rp-kicker">BAGHERI · ANALYTICS</div><h1>گزارش‌ها و تحلیل عملکرد</h1><p>بر پایه داده‌های ثبت‌شده · محاسبه گزارش: '+fa(new Date().getHours())+':'+fa(String(new Date().getMinutes()).padStart(2,'0'))+'</p></div><button type="button" class="rp-export-btn" data-rp-print aria-label="چاپ یا ذخیره گزارش به صورت PDF"><span aria-hidden="true">↗</span> خروجی PDF</button></div>' +
+      '<div class="rp-page-header"><div><div class="rp-kicker">گزارش مدیریتی باقری</div><h1>گزارش‌ها و تحلیل عملکرد</h1><p>بر پایه داده‌های ثبت‌شده · محاسبه گزارش: '+fa(new Date().getHours())+':'+fa(String(new Date().getMinutes()).padStart(2,'0'))+'</p></div><button type="button" class="rp-export-btn" data-rp-print aria-label="چاپ یا ذخیره گزارش به صورت PDF"><span aria-hidden="true">↗</span> چاپ و ذخیره</button></div>' +
       '<div class="rp-top">' +
       segHtml() +
       '<div class="lp-summary-row">' +
