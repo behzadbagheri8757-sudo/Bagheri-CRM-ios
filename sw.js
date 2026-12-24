@@ -2,7 +2,7 @@
 const SCOPE=self.registration.scope;
 const PREFIX='bagheri:'+encodeURIComponent(SCOPE)+':';
 // BEGIN ASSETS
-const REVISION="190.0-rc3-important-reduced";
+const REVISION="190.0-rc3-important-reduced-v2";
 const PRECACHE_URLS=[
   "css/00-chrome.css",
   "css/10-disclosure.css",
