@@ -47,8 +47,6 @@
   let reportRange = null;
   let reportProductSort = 'sales'; // 'sales' | 'profit' — top-products ordering
   let reportProductsAll = false;   // false: top five; true: every product in the period
-  let reportCustomerSort = 'sales';
-  let reportTrendGranularity = 'auto';
   function rangeDefault() {
     const t = new Date();
     const f = new Date(t);
@@ -91,7 +89,8 @@
   }
   /** {num, unit} — hero shows a big number with a small unit. */
   function splitBig(n) {
-    const v = Math.round(Number(n) || 0);
+    if(!Number.isFinite(Number(n))||n==null)return "نامشخص";
+    const v = Math.round(Number(n));
     const a = Math.abs(v);
     if (a >= 1e9) return { num: faNum(v / 1e9, 2), unit: 'میلیارد تومان' };
     if (a >= 1e6) return { num: faNum(v / 1e6, 1), unit: 'میلیون تومان' };
@@ -99,7 +98,8 @@
   }
   /** Compact one-line money for bars / stats. */
   function compact(n) {
-    const v = Math.round(Number(n) || 0);
+    if(!Number.isFinite(Number(n))||n==null)return "نامشخص";
+    const v = Math.round(Number(n));
     const a = Math.abs(v);
     if (a >= 1e9) return faNum(v / 1e9, 2) + ' میلیارد';
     if (a >= 1e6) return faNum(v / 1e6, 1) + ' میلیون';
@@ -307,11 +307,10 @@
   /* the same customer's visits, dated on/after the visit, are linked    */
   /* (same rule as calc.js _behaviorVisitInvoiceStats). No guessing.     */
   /* ------------------------------------------------------------------ */
-  function visitStats(period, now, dateTest) {
+  function visitStats(period, now) {
     let visits = 0;
     let linkedInPeriod = 0;
     let linkedEver = 0;
-    const daily = {};
     const invByCustomer = {};
     (data.invoices || []).forEach(function (inv) {
       if (!inv || inv.customerId == null) return;
@@ -332,13 +331,12 @@
       });
       vs.forEach(function (v) {
         if (linkedIds[v.id]) linkedEver++;
-        if (!(dateTest ? dateTest(v.date) : dateInPeriod(v.date, period, now))) return;
+        if (!dateInPeriod(v.date, period, now)) return;
         visits++;
-        const dayKey=key10(v.date); daily[dayKey]=(daily[dayKey]||0)+1;
         if (linkedIds[v.id]) linkedInPeriod++;
       });
     });
-    return { visits: visits, linked: linkedInPeriod, linkedEver: linkedEver, series:Object.keys(daily).sort().map(function(k){return daily[k];}) };
+    return { visits: visits, linked: linkedInPeriod, linkedEver: linkedEver };
   }
 
   /* ------------------------------------------------------------------ */
@@ -355,8 +353,6 @@
 
   function buildTrend(period, now, invsAll) {
     const byDay = sumByDay(invsAll);
-    const receiptsByDay = {};
-    (data.payments || []).forEach(function(p){ if(p && ['cash','card','transfer'].indexOf(p.method)!==-1){ const k=key10(p.date); receiptsByDay[k]=(receiptsByDay[k]||0)+(Number(p.amount)||0); } });
     const pts = [];
 
     if (period === 'week') {
@@ -370,11 +366,9 @@
         const p = new Date(start);
         p.setDate(p.getDate() + i - 7);
         pts.push({
-          iso: isoOfLocalDate(d),
           label: WEEKDAYS[i],
           title: WEEKDAYS[i] + ' ' + faDate(isoOfLocalDate(d)),
           value: byDay[isoOfLocalDate(d)] || 0,
-          receipts: receiptsByDay[isoOfLocalDate(d)] || 0,
           prev: byDay[isoOfLocalDate(p)] || 0,
         });
       }
@@ -388,11 +382,9 @@
       const prevLen = jalaliMonthLength(prev.jy, prev.jm);
       for (let d = 1; d <= cur.jd; d++) {
         pts.push({
-          iso: jalaliToISO(cur.jy, cur.jm, d),
           label: fa(d),
           title: fa(d) + ' ' + MONTHS[cur.jm - 1],
           value: byDay[jalaliToISO(cur.jy, cur.jm, d)] || 0,
-          receipts: receiptsByDay[jalaliToISO(cur.jy, cur.jm, d)] || 0,
           prev: d <= prevLen ? byDay[jalaliToISO(prev.jy, prev.jm, d)] || 0 : null,
         });
       }
@@ -401,7 +393,6 @@
 
     if (period === 'all') {
       const sums = {};
-      const receiptSums = {};
       let minKey = null;
       invsAll.forEach(function (i) {
         const j = isoToJalali(key10(i.date));
@@ -411,7 +402,6 @@
         if (minKey === null || k < minKey) minKey = k;
       });
       if (minKey === null) return { points: [], hasPrev: false };
-      Object.keys(receiptsByDay).forEach(function(iso){ const j=isoToJalali(iso); if(!j)return; const k=j[0]*100+j[1]; receiptSums[k]=(receiptSums[k]||0)+receiptsByDay[iso]; });
       const cur = _ccJalaliParts(now);
       let y = Math.floor(minKey / 100);
       let m = minKey % 100;
@@ -426,11 +416,9 @@
       }
       list.slice(-12).forEach(function (x) {
         pts.push({
-          iso: jalaliToISO(x.y, x.m, 1),
           label: MONTHS[x.m - 1],
           title: MONTHS[x.m - 1] + ' ' + fa(x.y),
           value: sums[x.y * 100 + x.m] || 0,
-          receipts: receiptSums[x.y * 100 + x.m] || 0,
           prev: null,
         });
       });
@@ -439,13 +427,13 @@
 
     if (period === 'range' && reportRange) {
       const n = rangeDays(reportRange);
-      if (n > 730) return { points: [], hasPrev: false };
+      if (n > 62) return { points: [], hasPrev: false };
       for (let i = 0; i < n; i++) {
         const d = new Date(reportRange.from + 'T00:00:00');
         d.setDate(d.getDate() + i);
         const iso = isoOfLocalDate(d);
         const jj = isoToJalali(iso);
-        pts.push({ iso: iso, label: fa(jj ? jj[2] : d.getDate()), title: faDate(iso), value: byDay[iso] || 0, receipts: receiptsByDay[iso] || 0 });
+        pts.push({ label: fa(jj ? jj[2] : d.getDate()), title: faDate(iso), value: byDay[iso] || 0 });
       }
       return { points: pts, hasPrev: false };
     }
@@ -649,63 +637,6 @@
     return main + (hasCompare ? ' · مقایسه با دورهٔ قبل' : '');
   }
 
-
-  function sparkline(values) {
-    const vals = (values || []).slice(-12);
-    if (vals.length < 2) return '<span class="rp-spark-empty"></span>';
-    const max = Math.max.apply(null, vals.concat([1]));
-    const min = Math.min.apply(null, vals.concat([0]));
-    const span = max - min || 1;
-    const pts = vals.map(function(v,i){ return (i/(vals.length-1)*100).toFixed(1)+','+(28-((v-min)/span*24)).toFixed(1); }).join(' ');
-    return '<svg class="rp-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
-  }
-  function executiveHtml(sales, receipts, debt, visits, count, avg, cmp, trend, receiptCmp) {
-    const salesDelta = cmp ? (cmp.pct > 0 ? '<b class="is-up">↑ '+faNum(Math.abs(cmp.pct),1)+'٪</b>' : cmp.pct < 0 ? '<b class="is-down">↓ '+faNum(Math.abs(cmp.pct),1)+'٪</b>' : '<b>بدون تغییر</b>') : '<b>—</b>';
-    const salesSpark = trend && trend.points ? trend.points.map(function(p){return p.value||0;}) : [];
-    const receiptSpark = trend && trend.points ? trend.points.map(function(p){return p.receipts||0;}) : [];
-    const cards = [
-      {label:'فروش کل',value:splitBig(sales),meta:salesDelta,series:salesSpark,cls:'sales'},
-      {label:'دریافتی',value:splitBig(receipts),meta:receiptCmp==null?'وصول‌شده در بازه':(receiptCmp>0?'↑ ':'↓ ')+faNum(Math.abs(receiptCmp),1)+'٪ نسبت به دوره قبل',series:receiptSpark,cls:'receipt'},
-      {label:'مطالبات باز',value:splitBig(debt),meta:'مانده فعلی مشتریان',series:[],cls:'debt'},
-      {label:'ویزیت‌ها',value:{num:fa(visits.visits),unit:'ویزیت'},meta:visits.previous!=null ? (visits.previousZero ? 'دوره قبل بدون ویزیت' : (visits.previousDelta>0?'↑ ':visits.previousDelta<0?'↓ ':'')+faNum(Math.abs(visits.previousDelta||0),1)+'٪ نسبت به دوره قبل') : (visits.visits ? faNum(visits.linked/visits.visits*100,1)+'٪ منجر به فاکتور' : 'بدون ویزیت ثبت‌شده'),series:visits.series||[],cls:'visits'}
-    ];
-    return '<section class="rp-executive" aria-label="خلاصه مدیریتی"><div class="rp-exec-heading"><div><div class="rp-kicker">خلاصه مدیریتی</div><h2>نمای کلی عملکرد</h2><p>وضعیت کسب‌وکار در '+esc(PERIOD_LABEL[reportPeriod])+'</p></div><div class="rp-exec-count">'+fa(count)+' فاکتور</div></div><div class="rp-kpi-grid">'+cards.map(function(c){return '<article class="rp-kpi rp-kpi-'+c.cls+'"><div class="rp-kpi-top"><span>'+c.label+'</span><span class="rp-kpi-mark"></span></div><div class="rp-kpi-value"><strong>'+c.value.num+'</strong><small>'+c.value.unit+'</small></div><div class="rp-kpi-foot"><span>'+c.meta+'</span>'+sparkline(c.series)+'</div></article>';}).join('')+'</div><div class="rp-exec-foot"><span>میانگین هر فاکتور</span><strong>'+compact(avg)+' تومان</strong><span class="rp-period-compare">'+(cmp ? esc(cmp.text) : 'مقایسه دوره‌ای برای این بازه در دسترس نیست')+'</span></div></section>';
-  }
-
-  function insightsHtml(trend, topCust, visits, low, zero, negative, debt) {
-    const items=[];
-    if (trend && trend.points && trend.points.length) {
-      const peak=trend.points.reduce(function(a,b){return (b.value||0)>(a.value||0)?b:a;},trend.points[0]);
-      if (peak.value>0) items.push({tone:'blue',title:'اوج فروش دوره',body:peak.title+' با '+compact(peak.value)+' تومان بیشترین فروش ثبت‌شده را داشته است.'});
-    }
-    if (topCust && topCust.length) {
-      const shareBase=topCust.reduce(function(a,x){return a+x.net;},0);
-      if (shareBase>0) { const pct=topCust[0].net/shareBase*100; items.push({tone:'neutral',title:'مشتری پیشتاز',body:topCust[0].c.name+' با سهم '+faNum(pct,1)+'٪ از فروش مشتریان نمایش‌داده‌شده، در رتبه اول است.'}); }
-    }
-    if (visits.visits>0) items.push({tone:'green',title:'بازده ویزیت',body:fa(visits.linked)+' ویزیت از '+fa(visits.visits)+' ویزیت این دوره به فاکتور مرتبط شده است ('+faNum(visits.linked/visits.visits*100,1)+'٪).'});
-    if (negative.length || zero.length || low.length) items.push({tone:'amber',title:'نیازمند توجه در موجودی',body:[negative.length?fa(negative.length)+' کالای با موجودی منفی':'',zero.length?fa(zero.length)+' کالای ناموجود':'',low.length?fa(low.length)+' کالای کم‌موجود':''].filter(Boolean).join(' · ')+'؛ بررسی موجودی پیشنهاد می‌شود.'});
-    if (debt>0) items.push({tone:'red',title:'مطالبات باز',body:'مانده مطالبات مشتریان '+compact(debt)+' تومان است؛ فهرست بدهکاران را برای پیگیری بررسی کنید.'});
-    if (!items.length) return '<section class="rp-card rp-insights"><div class="rp-sec-head"><h3 class="rp-sec-title">بینش‌های کلیدی</h3></div><p class="rp-note">برای این بازه داده‌ی کافی جهت استخراج بینش قابل اتکا وجود ندارد.</p></section>';
-    return '<section class="rp-card rp-insights"><div class="rp-sec-head"><div><h3 class="rp-sec-title">بینش‌های کلیدی</h3><div class="rp-chart-hint">نکته‌های استخراج‌شده از داده‌های ثبت‌شده</div></div><span class="rp-insight-count">'+fa(items.length)+' نکته</span></div><div class="rp-insight-grid">'+items.slice(0,4).map(function(x){return '<article class="rp-insight rp-insight-'+x.tone+'"><span class="rp-insight-icon"></span><div><strong>'+x.title+'</strong><p>'+x.body+'</p></div></article>';}).join('')+'</div></section>';
-  }
-
-  function visitAnalysisHtml(v) {
-    const pct=v.visits ? v.linked/v.visits*100 : 0;
-    return '<section class="rp-card rp-visit-analysis"><div class="rp-sec-head"><div><h3 class="rp-sec-title">عملکرد ویزیت‌ها</h3><div class="rp-chart-hint">اتصال ویزیت ثبت‌شده به فاکتور همان مشتری</div></div></div><div class="rp-visit-hero"><div><strong>'+fa(v.visits)+'</strong><span>کل ویزیت‌ها</span></div><div><strong>'+fa(v.linked)+'</strong><span>منجر به فاکتور</span></div><div><strong>'+faNum(pct,1)+'٪</strong><span>نرخ تبدیل</span></div></div><div class="rp-conversion-track"><span style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></span></div><p class="rp-note">فقط فاکتورهایی شمرده شده‌اند که شناسهٔ معتبر و قابل اتصال به ویزیت همان مشتری دارند.</p></section>';
-  }
-
-  function customerLeaderboardHtml(invs, returns, netTotal, debtors) {
-    const sales={}; const received={};
-    (invs||[]).forEach(function(i){ if(i.customerId!=null) sales[i.customerId]=(sales[i.customerId]||0)+(Number(i.total)||0); });
-    (returns||[]).forEach(function(p){ if(p.customerId!=null && sales[p.customerId]!=null) sales[p.customerId]-=(Number(p.amount)||0); });
-    (data.payments||[]).forEach(function(p){ if(p && p.customerId!=null && ['cash','card','transfer'].indexOf(p.method)!==-1 && dateInPeriod(p.date,reportPeriod,new Date())) received[p.customerId]=(received[p.customerId]||0)+(Number(p.amount)||0); });
-    const debt={}; (debtors||[]).forEach(function(d){const id=d.c && d.c.id; if(id!=null) debt[id]=Number(d.t && d.t.balance)||0;});
-    const rows=(data.customers||[]).filter(function(c){return sales[c.id]||received[c.id]||debt[c.id];}).map(function(c){return {c:c,sales:sales[c.id]||0,received:received[c.id]||0,debt:debt[c.id]||0};});
-    const sortKey=reportCustomerSort; rows.sort(function(a,b){return (b[sortKey]||0)-(a[sortKey]||0);});
-    const head=[['sales','فروش'],['received','دریافتی'],['debt','مانده']].map(function(x){return '<button type="button" class="rp-sort-btn '+(reportCustomerSort===x[0]?'is-active':'')+'" data-rp-customer-sort="'+x[0]+'">'+x[1]+'</button>';}).join('');
-    return '<section class="rp-card rp-leaderboard"><div class="rp-sec-head"><div><h3 class="rp-sec-title">عملکرد مشتریان</h3><div class="rp-chart-hint">فروش و وصول در بازه انتخابی · مانده فعلی</div></div><span class="rp-sec-hint">'+fa(rows.length)+' مشتری</span></div><div class="rp-sort-controls" role="group" aria-label="مرتب‌سازی مشتریان">'+head+'</div><div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>مشتری</th><th>فروش</th><th>دریافتی</th><th>مانده</th></tr></thead><tbody>'+(rows.length?rows.slice(0,10).map(function(r,i){return '<tr><td><a href="#/customer?id='+encodeURIComponent(r.c.id)+'"><span class="rp-table-rank">'+fa(i+1)+'</span>'+esc(r.c.name)+'</a></td><td>'+compact(r.sales)+'</td><td>'+compact(r.received)+'</td><td class="'+(r.debt>0?'rp-neg':'')+'">'+compact(r.debt)+'</td></tr>';}).join(''):'<tr><td colspan="4">داده‌ای برای نمایش وجود ندارد.</td></tr>')+'</tbody></table></div><p class="rp-note">مانده از فهرست بدهکاران فعلی محاسبه شده و مختص بازه انتخابی نیست.</p></section>';
-  }
-
   function heroHtml(sales, count, avg, cmp) {
     const big = splitBig(sales);
     let delta = '';
@@ -734,31 +665,6 @@
     );
   }
 
-  function applyTrendGranularity(trend, period) {
-    if (!trend || !trend.points || trend.points.length < 2) return trend;
-    let gran = reportTrendGranularity === 'auto' ? (period === 'all' ? 'month' : (period === 'range' && reportRange && rangeDays(reportRange)>31 ? 'week' : 'day')) : reportTrendGranularity;
-    if (period === 'all') gran = 'month';
-    if (period === 'today' || period === 'week') gran = 'day';
-    if (period === 'month' && gran === 'month') gran = 'day';
-    if (gran === 'day') return trend;
-    const groups = {};
-    trend.points.forEach(function(p){
-      if(!p.iso) return;
-      let key=p.iso, title=p.title, label=p.label;
-      if(gran==='week'){
-        const d=new Date(p.iso+'T00:00:00'); const st=startOfWeek(d); key=isoOfLocalDate(st);
-        const en=new Date(st); en.setDate(en.getDate()+6);
-        title=faDate(key)+' تا '+faDate(isoOfLocalDate(en)); label='هفته '+fa(key.slice(8,10));
-      } else if(gran==='month'){
-        const j=isoToJalali(p.iso); if(!j)return; key=j[0]+'-'+j[1]; title=MONTHS[j[1]-1]+' '+fa(j[0]); label=MONTHS[j[1]-1];
-      }
-      if(!groups[key]) groups[key]={iso:p.iso,label:label,title:title,value:0,receipts:0,prev:0};
-      groups[key].value+=p.value||0; groups[key].receipts+=p.receipts||0; groups[key].prev+=p.prev||0;
-    });
-    const points=Object.keys(groups).sort().map(function(k){return groups[k];});
-    return Object.assign({},trend,{points:points,hasPrev:gran==='day' && trend.hasPrev,granularity:gran});
-  }
-
   function trendHtml(trend) {
     chartState = null;
     if (!trend) return '';
@@ -767,7 +673,7 @@
     const n = pts.length;
     let max = 0;
     pts.forEach(function (p) {
-      max = Math.max(max, p.value || 0, p.receipts || 0, p.prev || 0);
+      max = Math.max(max, p.value || 0, p.prev || 0);
     });
     if (max <= 0) return '';
 
@@ -817,8 +723,6 @@
     }
     const coords = pts.map(function (p, i) { return [px(i), py(p.value || 0)]; });
     const line = smoothPath(coords);
-    const receiptCoords = pts.map(function(p,i){return [px(i),py(p.receipts||0)];});
-    const receiptLine = receiptCoords.some(function(p,i){return (pts[i].receipts||0)>0;}) ? smoothPath(receiptCoords) : '';
     const area = line + ' L ' + px(n - 1).toFixed(2) + ' ' + Y1 + ' L ' + px(0).toFixed(2) + ' ' + Y1 + ' Z';
     let prevLine = '';
     if (trend.hasPrev) {
@@ -851,15 +755,16 @@
 
     return (
       '<section class="rp-card rp-trend" aria-label="روند فروش بر اساس مبلغ فاکتورها">' +
-      '<div class="rp-sec-head"><div><h3 class="rp-sec-title">روند فروش و دریافتی</h3><div class="rp-chart-hint">مقایسه جریان فروش با وجوه وصول‌شده</div></div>' +
-      '<span class="rp-legend"><i class="rp-legend-cur"></i>فروش' + (receiptLine ? '<i class="rp-legend-receipts"></i>دریافتی' : '') + (prevLine ? '<i class="rp-legend-prev"></i>' + trend.prevLabel : '') + '</span>' +
+      '<div class="rp-sec-head"><div><h3 class="rp-sec-title">روند فروش</h3><div class="rp-chart-hint">مبلغ فاکتورها در هر روز</div></div>' +
+      (prevLine
+        ? '<span class="rp-legend"><i class="rp-legend-cur"></i>الان<i class="rp-legend-prev"></i>' + trend.prevLabel + '</span>'
+        : '') +
       '</div>' +
-      '<div class="rp-granularity" role="group" aria-label="دقت نمودار">' + ['day','week','month'].map(function(g){const active=(trend.granularity|| (reportPeriod==='all'?'month':'day'))===g;const disabled=(reportPeriod==='all'&&g!=='month')||((reportPeriod==='today'||reportPeriod==='week')&&g!=='day')||(reportPeriod==='month'&&g==='month');return '<button type="button" data-rp-granularity="'+g+'" class="'+(active?'is-active':'')+'" aria-pressed="'+(active?'true':'false')+'" '+(disabled?'disabled':'')+'>'+({day:'روزانه',week:'هفتگی',month:'ماهانه'}[g])+'</button>';}).join('') + '</div>' +
       '<div class="rp-readout" id="rp-readout" aria-live="polite" aria-atomic="true"><span class="rp-readout-title">' +
       esc(peak.title) +
       '</span><span class="rp-readout-val">' +
       fullToman(peak.value) +
-      '</span>' + ((peak.receipts||0)>0 ? '<span class="rp-readout-secondary">دریافتی: '+fullToman(peak.receipts)+'</span>' : '') + '</div>' +
+      '</span></div>' +
       '<div class="rp-chart" id="rp-chart" role="group" tabindex="0" aria-label="نمودار تعاملی روند فروش. برای جابه‌جایی بین روزها از کلیدهای جهت‌دار استفاده کنید." aria-controls="rp-readout">' +
       '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="rp-fade" x1="0" y1="0" x2="0" y2="1">' +
@@ -873,8 +778,7 @@
       '<line class="rp-grid is-base" x1="0" x2="100" y1="' + Y1 + '" y2="' + Y1 + '" vector-effect="non-scaling-stroke"/>' +
       '<path class="rp-area" d="' + area + '"/>' +
       prevLine +
-      '<path class="rp-line rp-line-sales" d="' + line + '" vector-effect="non-scaling-stroke"/>' +
-      (receiptLine ? '<path class="rp-line rp-line-receipts" d="' + receiptLine + '" vector-effect="non-scaling-stroke"/>' : '') +
+      '<path class="rp-line" d="' + line + '" vector-effect="non-scaling-stroke"/>' +
       '</svg>' +
       '<span class="rp-ylab" style="top:' + Y0 + '%">' + compact(max) + '</span>' +
       '<span class="rp-guide" id="rp-guide" style="right:' + lastRight + '%"></span>' +
@@ -1193,6 +1097,94 @@
   /* ------------------------------------------------------------------ */
   /* Page body                                                           */
   /* ------------------------------------------------------------------ */
+  // Read-only management dashboard. Period flows and current exposure are separate.
+  let analysisMode='flow';
+  function management({invsPeriod,periodSales,returnsTotal,periodNetProfit,byMethod,received,vs,now,prevTest,comparison,low,negative,zero,debtorRows}){
+    const net=periodSales-returnsTotal;
+    const pct=(n,d)=>d>0&&Number.isFinite(n)?faNum(n*100/d,1)+'٪':'—';
+    const cash=n=>Number.isFinite(n)?fullToman(n):'نامشخص';
+    const buyers=new Map(), baseline=new Map(), daily=new Map();
+    const customers=new Map(data.customers.map(c=>[c.id,c]));
+    const put=(map,i)=>{
+      if(!customers.has(i.customerId))return;
+      const row=map.get(i.customerId)||{count:0,sum:0};
+      row.count++;row.sum+=Number(i.total);map.set(i.customerId,row);
+    };
+    const point=date=>{
+      const key=key10(date);
+      if(!daily.has(key))daily.set(key,[0,0]);
+      return daily.get(key);
+    };
+    for(const i of invsPeriod){put(buyers,i);point(i.date)[0]+=Number(i.total)}
+    for(const p of data.payments||[]){
+      if(p&&Object.hasOwn(byMethod,p.method)&&dateInPeriod(p.date,reportPeriod,now))point(p.date)[1]+=Number(p.amount);
+    }
+    if(prevTest)for(const i of data.invoices)if(prevTest(i.date))put(baseline,i);
+    const ranked=[...buyers].sort((a,b)=>b[1].sum-a[1].sum);
+    const absent=[...baseline].filter(([id])=>!buyers.has(id)&&customers.get(id).active!==false&&!customers.get(id).oneOff).sort((a,b)=>b[1].sum-a[1].sum);
+    const repeat=ranked.filter(([,r])=>r.count>1).length;
+    const link=(id,value,sub)=>'<a class="bi-link" href="#/customer?id='+encodeURIComponent(id)+'"><span>'+esc(customers.get(id)?.name||'—')+'<small>'+sub+'</small></span><b>'+cash(value)+'</b></a>';
+    const stat=(l,v)=>'<div><small>'+l+'</small><strong>'+v+'</strong></div>';
+    const stats='<div class="bi-stats">'+stat('فروش پس از مرجوعی',cash(net))+stat('حاشیه سود فاکتورها',pct(periodNetProfit,net))+stat('سهم مرجوعی از فروش',pct(returnsTotal,periodSales))+stat('ویزیت منجر به فاکتور',pct(vs.linked,vs.visits))+'</div>';
+    const days=[...daily.keys()].sort();
+    const checks=(data.checks||[]).filter(c=>c.status==='pending'&&c.dueDate&&key10(c.dueDate)<=isoOfLocalDate(now)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+    const action=(path,label,v)=>'<a class="bi-link" href="#/'+path+'"><span>'+label+'</span><b>'+v+' ‹</b></a>';
+    const debt=debtorRows.slice(0,3).reduce((s,r)=>s+r.t.balance,0);
+    const risk='<section class="bi-box"><h3>پیگیری امروز</h3><small>وضعیت فعلی · مستقل از بازهٔ بالا</small>'+
+      action('checks','چک باز تا امروز · '+fa(checks.length)+' فقره',cash(checks.reduce((s,c)=>s+Number(c.amount),0)))+
+      action('inventory','موجودی منفی، صفر یا کم',fa(negative.length+zero.length+low.length)+' کالا')+
+      '<details><summary>بدهی '+fa(Math.min(3,debtorRows.length))+' بدهکار اول · '+cash(debt)+'</summary>'+debtorRows.slice(0,3).map(x=>link(x.c.id,x.t.balance,'مانده فعلی')).join('')+'</details></section>';
+    const follow=prevTest?'<details class="bi-box"><summary>خریداران بدون خرید مجدد · '+fa(absent.length)+'</summary><small>مشتری فعال با خرید در '+esc(comparison.label)+' و بدون فاکتور در بازه جاری. مبالغ متعلق به دوره مقایسه هستند.</small>'+absent.slice(0,10).map(([id,r])=>link(id,r.sum,fa(r.count)+' فاکتور قبلی')).join('')+(absent.length>10?'<small>۱۰ مورد اول بر اساس مبلغ</small>':'')+'</details>':'';
+    const methods=[['نقد',byMethod.cash],['کارت',byMethod.card],['انتقال',byMethod.transfer]];
+    const bars=(rows,total,format=cash)=>rows.map(([title,n])=>'<div class="bi-bar"><span>'+title+'</span><b>'+format(n)+' · '+pct(n,total)+'</b><i><em style="width:'+Math.min(100,total>0?n*100/total:0)+'%"></em></i></div>').join('');
+    // Count each product once per invoice, even if split across several FIFO lots.
+    const penetration=new Map();
+    for(const inv of invsPeriod){
+      const seen=new Set();
+      for(const line of inv.items||[]){
+        const key=line.productId||line.name;
+        if(!key||seen.has(key)||!(Number(line.qty)>0))continue;
+        seen.add(key);
+        const row=penetration.get(key)||{label:line.name||'بدون نام',count:0};
+        row.count++;
+        penetration.set(key,row);
+      }
+    }
+    const leaders=[...penetration.values()].sort((a,b)=>b.count-a.count).slice(0,5);
+    const sections={
+      basket:'<h3>کالاهای پرتکرار در سبد خرید</h3><small>سهم از '+fa(invsPeriod.length)+' فاکتور فروش، پیش از مرجوعی. هر کالا در هر فاکتور یک بار شمرده می‌شود.</small>'+(leaders.length?bars(leaders.map(r=>[esc(r.label),r.count]),invsPeriod.length,n=>fa(n)+' فاکتور'):'<p>کالایی ثبت نشده است.</p>'),
+      flow:'<h3>فروش و دریافتی</h3><small>روزهای دارای تراکنش · از راست به چپ</small>',
+      customers:'<h3>تمرکز فروش</h3><p>'+fa(buyers.size)+' حساب خریدار · '+fa(repeat)+' حساب با چند فاکتور</p>'+(ranked.length&&periodSales>0?'<p>سهم '+fa(Math.min(3,ranked.length))+' خریدار اول از فروش · '+pct(ranked.slice(0,3).reduce((s,r)=>s+r[1].sum,0),periodSales)+'</p>':'')+'<small>سهم از مبلغ فاکتورها، پیش از مرجوعی</small>'+ (ranked.length?bars(ranked.slice(0,5).map(([id,r])=>[esc(customers.get(id).name),r.sum]),periodSales):'<p>خریدی ثبت نشده است.</p>'),
+      methods:'<h3>ترکیب دریافتی‌ها</h3><p>'+cash(received)+'</p>'+bars(methods,received)+'<small>بر اساس تاریخ دریافت، بدون چک و تخفیف. شامل وصول بدهی‌های قدیمی هم می‌شود.</small>'
+    };
+    function paint(box){
+      const target=box.querySelector('.bi-panel');
+      box.querySelectorAll('[data-bi]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bi===analysisMode)));
+      target.innerHTML=sections[analysisMode];
+      if(analysisMode!=='flow')return;
+      if(!days.length){target.innerHTML+='<p>فروش یا دریافتی ثبت نشده است.</p>';return}
+      const step=Math.ceil(days.length/8),groups=[];
+      for(let j=0;j<days.length;j+=step){
+        const part=days.slice(j,j+step);
+        const label=faDate(part[0])+(part.length>1?' تا '+faDate(part.at(-1)):'');
+        groups.push({label,values:[0,1].map(k=>part.reduce((s,d)=>s+daily.get(d)[k],0))});
+      }
+      const max=Math.max(1,...groups.flatMap(g=>g.values));
+      target.innerHTML+='<div class="bi-chart">'+groups.map((g,i)=>'<button type="button" data-point="'+i+'" aria-label="'+esc(g.label+' · فروش '+cash(g.values[0])+' · دریافتی '+cash(g.values[1]))+'">'+g.values.map(n=>'<i style="height:'+100*n/max+'%"></i>').join('')+'</button>').join('')+'</div><div class="bi-axis"><span>'+faDate(days[0])+'</span><span>'+(days.length>1?faDate(days.at(-1)):'')+'</span></div><div class="bi-read" aria-live="polite"></div>';
+      function select(i){
+        const g=groups[i];
+        target.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.point===i)));
+        target.querySelector('.bi-read').innerHTML='<small>'+esc(g.label)+'</small><div>فروش <b>'+cash(g.values[0])+'</b></div><div>دریافتی <b>'+cash(g.values[1])+'</b></div>';
+      }
+      target.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>select(+b.dataset.point));
+      select(groups.length-1)
+    }
+    return {html:'<div class="bi-wrap">'+stats+'<section class="bi-box"><div class="bi-switch">'+[['flow','روند'],['customers','خریداران'],['basket','سبد خرید'],['methods','دریافتی']].map(([id,t])=>'<button type="button" data-bi="'+id+'">'+t+'</button>').join('')+'</div><div class="bi-panel"></div></section>'+follow+risk+'<details class="bi-note"><summary>مبنای محاسبه شاخص‌ها</summary>حاشیه، سود محاسبه‌شدهٔ فاکتورها پس از برگشت و تخفیف تقسیم بر فروش پس از مرجوعی است. هزینه‌های عملیاتی کسر نشده‌اند. مرجوعی با تاریخ ثبت برگشت محاسبه می‌شود. ویزیت مرتبط حتی با فاکتور بعدی شمارش می‌شود. خط تیره یعنی مبنای کافی وجود ندارد. هر جفت ستون از یک مقیاس مشترک استفاده می‌کند. برای دیدن مبلغ روی آن بزنید.</details></div>',bind(box){
+      box.querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>{analysisMode=b.dataset.bi;paint(box)});
+      paint(box)
+    }};
+  }
+
   function renderBody() {
     const body = document.getElementById('reports-body');
     if (!body) return;
@@ -1203,7 +1195,7 @@
       return dateInPeriod(i.date, reportPeriod, now);
     });
     const periodSales = invsPeriod.reduce(function (s, i) {
-      return s + (i.total || 0);
+      return s + Number(i.total);
     }, 0);
     const periodCount = invsPeriod.length;
     const periodAvg = periodCount ? periodSales / periodCount : 0;
@@ -1238,7 +1230,7 @@
 
 
     const returnsTotal = returns.reduce(function (s, p) {
-      return s + (p.amount || 0);
+      return s + Number(p.amount);
     }, 0);
 
     const g = globalTotals();
@@ -1248,17 +1240,14 @@
     (data.payments || []).forEach(function (p) {
       if (!p || !Object.prototype.hasOwnProperty.call(byMethod, p.method)) return;
       if (!dateInPeriod(p.date, reportPeriod, now)) return;
-      byMethod[p.method] += p.amount || 0;
+      byMethod[p.method] += Number(p.amount);
     });
     const received = byMethod.cash + byMethod.card + byMethod.transfer;
-    const receiptPrevTest = (reportPeriod === 'today' || reportPeriod === 'all') ? null : createPreviousPeriodPredicate(reportPeriod, now);
-    const previousReceipts = receiptPrevTest ? (data.payments || []).reduce(function(sum,p){ return p && ['cash','card','transfer'].indexOf(p.method)!==-1 && receiptPrevTest(p.date) ? sum + (Number(p.amount)||0) : sum; },0) : null;
-    const receiptCmp = previousReceipts != null && previousReceipts > 0 ? ((received-previousReceipts)/previousReceipts)*100 : null;
 
-    const trend = applyTrendGranularity(buildTrend(reportPeriod, now, invsAll), reportPeriod);
+    const trend = buildTrend(reportPeriod, now, invsAll);
     const prevSum = reportPeriod === 'range' && reportRange
       ? invsAll.filter(function (i) { return inRange(i.date, prevRangeOf(reportRange)); })
-          .reduce(function (s, i) { return s + (i.total || 0); }, 0)
+          .reduce(function (s, i) { return s + Number(i.total); }, 0)
       : null;
     const cmp = periodCount ? salesComparison(reportPeriod, now, periodSales, trend, prevSum) : null;
 
@@ -1294,24 +1283,24 @@
       .slice(0, 5);
 
     const vs = visitStats(reportPeriod, now);
-    if (prevTest) { const pv=visitStats(reportPeriod, now, prevTest); vs.previous=pv.visits; vs.previousZero=pv.visits===0; vs.previousDelta=pv.visits>0?((vs.visits-pv.visits)/pv.visits)*100:null; }
 
     const ctx = document.getElementById('rp-context');
     if (ctx) ctx.textContent = contextText(reportPeriod, now, !!cmp);
 
+    const bi=management({invsPeriod,periodSales,returnsTotal,periodNetProfit,byMethod,received,vs,now,prevTest,comparison,low,negative,zero,debtorRows:debtors});
     body.innerHTML =
-      executiveHtml(periodSales, periodReceipts, g.customerDebt, vs, periodCount, periodAvg, cmp, trend, receiptCmp) +
-      ((periodCount || periodReceipts) ? trendHtml(trend) : '') +
-      insightsHtml(trend, topCust, vs, low, zero, negative, g.customerDebt) +
+      heroHtml(periodSales, periodCount, periodAvg, cmp) + bi.html +
+      (periodCount ? trendHtml(trend) : '') +
       snapshotHtml(periodCount, periodAvg, periodNetProfit, returnsTotal, periodReceipts, comparison) +
       (periodCount ? topProductsHtml(topProd, profitRes, { prev: prevProfitRes, label: prevLabel, all: reportProductsAll, total: periodSales }) : '') +
-      customerLeaderboardHtml(invsPeriod, returns, netSales, debtors) +
+      customersHtml(periodCount ? topCust : [], netSales, debtors.length, g.customerDebt) +
       collectionsHtml(received, byMethod, debtors.length, g.customerDebt, topDebtors) +
       inventoryHtml(inventoryValue(), low, zero, negative) +
-      visitAnalysisHtml(vs) +
+      fieldHtml(vs) +
       financialHtml(g, received, topSuppliers) +
       linksHtml();
 
+    bi.bind(body.querySelector(".bi-wrap"));
     if (!periodCount) chartState = null;
   }
 
@@ -1334,7 +1323,7 @@
       dot.style.right = rightPct.toFixed(2) + '%';
       dot.style.top = topPct.toFixed(2) + '%';
     }
-    if (ro) ro.innerHTML = '<span class="rp-readout-title">' + esc(p.title) + '</span><span class="rp-readout-val">فروش: ' + fullToman(p.value || 0) + '</span>' + ((p.receipts||0)>0 ? '<span class="rp-readout-secondary">دریافتی: ' + fullToman(p.receipts) + '</span>' : '');
+    if (ro) ro.innerHTML = '<span class="rp-readout-title">' + esc(p.title) + '</span><span class="rp-readout-val">' + fullToman(p.value || 0) + '</span>';
   }
 
   function onChartPointer(e) {
@@ -1369,7 +1358,6 @@
   function drawPage(root) {
     root.innerHTML =
       '<div class="rp-page">' +
-      '<div class="rp-page-header"><div><div class="rp-kicker">گزارش مدیریتی باقری</div><h1>گزارش‌ها و تحلیل عملکرد</h1><p>بر پایه داده‌های ثبت‌شده · محاسبه گزارش: '+fa(new Date().getHours())+':'+fa(String(new Date().getMinutes()).padStart(2,'0'))+'</p></div><button type="button" class="rp-export-btn" data-rp-print aria-label="چاپ یا ذخیره گزارش به صورت PDF"><span aria-hidden="true">↗</span> چاپ و ذخیره</button></div>' +
       '<div class="rp-top">' +
       segHtml() +
       '<div class="lp-summary-row">' +
@@ -1383,12 +1371,6 @@
       '</div>';
 
     rootClickHandler = function (e) {
-      const printBtn = e.target.closest ? e.target.closest('[data-rp-print]') : null;
-      if (printBtn) { if (typeof window !== 'undefined' && window.print) window.print(); return; }
-      const granBtn = e.target.closest ? e.target.closest('[data-rp-granularity]') : null;
-      if (granBtn) { reportTrendGranularity = granBtn.getAttribute('data-rp-granularity') || 'auto'; renderBody(); return; }
-      const sortCustomer = e.target.closest ? e.target.closest('[data-rp-customer-sort]') : null;
-      if (sortCustomer) { reportCustomerSort = sortCustomer.getAttribute('data-rp-customer-sort') || 'sales'; renderBody(); return; }
       const all = e.target.closest ? e.target.closest('[data-pp-all]') : null;
       if (all) {
         reportProductsAll = !reportProductsAll;
