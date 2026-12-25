@@ -1,0 +1,52 @@
+/* iOS 27 header and control pass. UI-only: no business logic touched. */
+
+/* Header: frosted band with a hard bottom edge (no feathered fade). */
+header::before{
+  bottom:0;
+  -webkit-mask-image:none;
+  mask-image:none;
+  background:color-mix(in srgb, var(--vg-glass-tint) calc(var(--header-progress,0) * 100%), transparent);
+  backdrop-filter:var(--vg-glass-blur);
+  -webkit-backdrop-filter:var(--vg-glass-blur);
+}
+
+/* Hairline separator under the header, revealed as the page scrolls. */
+header::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:.5px;
+  background:var(--vg-color-divider);
+  opacity:clamp(0, calc(var(--header-progress,0) * 4), 1);
+  transition:opacity 180ms ease;
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* Circular header controls: hairline edge, no drop shadow. */
+.hdr-btn{
+  background:var(--vg-glass-tint);
+  border:.5px solid rgba(60,60,67,.18);
+  box-shadow:none;
+  -webkit-backdrop-filter:var(--vg-glass-blur);
+  backdrop-filter:var(--vg-glass-blur);
+}
+html[data-theme="dark"] .hdr-btn{
+  border-color:rgba(255,255,255,.16);
+}
+
+/* Reduced transparency: solid band, separator still visible. */
+@media (prefers-reduced-transparency: reduce){
+  header::before{
+    background:var(--vg-color-surface);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .hdr-btn{
+    background:var(--vg-color-surface);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+}
