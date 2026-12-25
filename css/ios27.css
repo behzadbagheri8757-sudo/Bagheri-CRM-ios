@@ -5,9 +5,9 @@ header::before{
   bottom:0;
   -webkit-mask-image:none;
   mask-image:none;
-  background:color-mix(in srgb, var(--vg-glass-tint) calc(var(--header-progress,0) * 100%), transparent);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  background:rgba(255,255,255, calc(0.7 * var(--header-progress,0)));
+  backdrop-filter:blur(calc(6px * var(--header-progress,0))) saturate(180%);
+  -webkit-backdrop-filter:blur(calc(6px * var(--header-progress,0))) saturate(180%);
 }
 
 /* Hairline separator under the header, revealed as the page scrolls. */
@@ -24,29 +24,82 @@ header::after{
   pointer-events:none;
   z-index:-1;
 }
+html[data-theme="dark"] header::before{
+  background:rgba(28,28,30, calc(0.7 * var(--header-progress,0)));
+}
 html[data-theme="dark"] header::after{
   background:rgba(255,255,255,.16);
 }
 
-/* Floating circular controls: glass body, bright top rim, soft lift shadow. */
+/* Floating circular controls: glass-gel frame calibrated on device.
+   Values from header-lab (light): vol .34, gloss .18, glass .36, shadow .18, rim 1. */
 .hdr-btn{
-  background:linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.74) 100%);
-  border:.5px solid rgba(255,255,255,.9);
+  --vol:.34; --gloss:.18; --glass:.36; --sh:.18; --rim:1;
+  --o:calc(1 - var(--glass) * .82);
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 50% 120%, rgba(255,255,255, calc(.55*var(--vol)*var(--o) + .18*var(--glass))) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(180deg, rgba(255,255,255, calc(.98*var(--o) + .10*var(--glass))) 0%, rgba(236,240,248, calc(.80*var(--o))) 55%, rgba(214,222,236, calc(.78*var(--o) + .06*var(--glass))) 100%);
+  border:.5px solid rgba(255,255,255, calc(.55 + .4*var(--glass)));
+  -webkit-backdrop-filter:blur(calc(var(--glass)*14px + 6px)) saturate(190%) brightness(calc(1 + .06*var(--glass)));
+  backdrop-filter:blur(calc(var(--glass)*14px + 6px)) saturate(190%) brightness(calc(1 + .06*var(--glass)));
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,1),
-    inset 0 -1px 0 rgba(0,0,0,.04),
-    0 0 0 .5px rgba(0,0,0,.08),
-    0 6px 16px rgba(0,0,0,.10);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  backdrop-filter:blur(20px) saturate(180%);
+    inset 0 calc(2px*var(--vol)) calc(1px*var(--vol)) rgba(255,255,255,var(--rim)),
+    inset 0 calc(-7px*var(--vol)) calc(10px*var(--vol)) rgba(110,125,160,calc(.26*var(--vol))),
+    inset 0 calc(6px*var(--vol)) calc(8px*var(--vol)) rgba(255,255,255,calc(.45*var(--vol))),
+    inset 1.5px 0 1px rgba(255,120,160,calc(.22*var(--glass))),
+    inset -1.5px 0 1px rgba(90,170,255,calc(.28*var(--glass))),
+    inset 0 0 0 .5px rgba(255,255,255,calc(.5*var(--glass))),
+    0 0 0 .5px rgba(0,0,0,.10),
+    0 calc(2px*var(--vol)) calc(3px*var(--vol)) rgba(0,0,0,calc(var(--sh)*.6)),
+    0 calc(10px*var(--vol)) calc(20px*var(--vol)) rgba(0,0,0,var(--sh));
+}
+.hdr-btn::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:7%;
+  right:7%;
+  top:4%;
+  height:46%;
+  border-radius:999px;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,calc(.95*var(--gloss))), rgba(255,255,255,calc(.04*var(--gloss))));
+}
+.hdr-btn::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(55% 90% at 50% 112%, rgba(255,255,255,calc(.85*var(--gloss))), rgba(255,255,255,0) 70%),
+    linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,calc(.45*var(--gloss)*var(--glass))) 48%, rgba(255,255,255,0) 60%);
 }
 html[data-theme="dark"] .hdr-btn{
-  background:linear-gradient(180deg, rgba(120,124,132,.46) 0%, rgba(70,74,82,.36) 100%);
-  border-color:rgba(255,255,255,.14);
+  --o:calc(1 - var(--glass) * .8);
+  --rim:.22; --sh:.45;
+  background:
+    radial-gradient(120% 90% at 50% 120%, rgba(170,185,215,calc(.30*var(--vol)*var(--o) + .12*var(--glass))) 0%, rgba(0,0,0,0) 62%),
+    linear-gradient(180deg, rgba(150,157,172,calc(.62*var(--o) + .10*var(--glass))) 0%, rgba(92,98,112,calc(.52*var(--o) + .06*var(--glass))) 55%, rgba(60,65,78,calc(.55*var(--o) + .06*var(--glass))) 100%);
+  border-color:rgba(255,255,255,calc(.14 + .22*var(--glass)));
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.22),
-    0 0 0 .5px rgba(0,0,0,.4),
-    0 8px 22px rgba(0,0,0,.45);
+    inset 0 calc(2px*var(--vol)) calc(1px*var(--vol)) rgba(255,255,255,calc(.35*var(--vol))),
+    inset 0 calc(-8px*var(--vol)) calc(12px*var(--vol)) rgba(0,0,0,calc(.40*var(--vol))),
+    inset 0 calc(6px*var(--vol)) calc(8px*var(--vol)) rgba(255,255,255,calc(.10*var(--vol))),
+    inset 1.5px 0 1px rgba(255,120,160,calc(.18*var(--glass))),
+    inset -1.5px 0 1px rgba(90,170,255,calc(.24*var(--glass))),
+    inset 0 0 0 .5px rgba(255,255,255,calc(.22*var(--glass))),
+    0 0 0 .5px rgba(0,0,0,.5),
+    0 calc(10px*var(--vol)) calc(22px*var(--vol)) rgba(0,0,0,var(--sh));
+}
+html[data-theme="dark"] .hdr-btn::before{background:linear-gradient(180deg,rgba(255,255,255,calc(.38*var(--gloss))),rgba(255,255,255,calc(.02*var(--gloss))))}
+html[data-theme="dark"] .hdr-btn::after{
+  background:
+    radial-gradient(55% 90% at 50% 112%, rgba(255,255,255,calc(.24*var(--gloss))), rgba(255,255,255,0) 70%),
+    linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,calc(.22*var(--gloss)*var(--glass))) 48%, rgba(255,255,255,0) 60%);
 }
 
 /* Reduced transparency: solid surfaces, depth kept through edge and shadow. */
