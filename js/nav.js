@@ -1438,6 +1438,7 @@ function waitForCrmDataLoad() {
 }
 
 async function bootSpaShell() {
+  if(window.perfEnabled && typeof perfMark === 'function') perfMark('app:boot-start');
   try {
     try {
       if (!window.pinLock?.ensureUnlocked) throw Error('PIN module unavailable');
@@ -1466,6 +1467,8 @@ async function bootSpaShell() {
       if (typeof migrateLegacyAcknowledgments === 'function') migrateLegacyAcknowledgments();
     } catch (ackBootErr) { console.warn('ACK migration skipped', ackBootErr); }
 
+    if (window.perfEnabled && typeof perfMark === 'function') perfMark('app:core-data-ready');
+
     if (typeof loadProspectData === 'function') {
       try {
         await loadProspectData();
@@ -1473,6 +1476,8 @@ async function bootSpaShell() {
         console.warn('loadProspectData failed (CRM continues)', pe);
       }
     }
+
+    if (window.perfEnabled && typeof perfMark === 'function') perfMark('app:auxiliary-data-ready');
 
     renderSharedNav('dashboard');
     renderBottomNav('dashboard');
@@ -1564,6 +1569,7 @@ async function bootSpaShell() {
     AppRouter.registerRoute('/watches', makeViewHandler(typeof WatchesView !== 'undefined' ? WatchesView : null, 'watches', '/watches'));
     AppRouter.registerRoute('/watch', makeViewHandler(typeof WatchDetailView !== 'undefined' ? WatchDetailView : null, 'watches', '/watch'));
     AppRouter.start();
+    if (window.perfEnabled && typeof perfMark === 'function') perfMark('app:router-started');
     bindPullToRefresh();
   } catch (e) {
     console.error('bootSpaShell failed', e);
