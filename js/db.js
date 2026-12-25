@@ -27,10 +27,7 @@ function openDB(){
   });
 }
 async function getDB(){
-  if(!dbInstance){
-    dbInstance = await openDB();
-    if(window.perfEnabled && typeof perfMark === 'function') perfMark('indexeddb:connection-open');
-  }
+  if(!dbInstance) dbInstance = await openDB();
   return dbInstance;
 }
 
@@ -493,7 +490,6 @@ async function loadData(){
         }catch(e){ /* no legacy data — fine */ }
       }
     }
-    if(window.perfEnabled && typeof perfMark === 'function') perfMark('database:data-ready');
   }catch(e){
     console.error('loadData failed', e);
     // Rethrow so bootSpaShell / bootPage can stop and show Load Error + Retry

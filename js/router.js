@@ -281,24 +281,6 @@
         return;
       }
 
-      let perfObserver = null;
-      let perfViewMarked = false;
-      const perfViewName = path === '/' ? 'dashboard' : String(path || 'unknown').replace(/^\//, '').replace(/[^a-z0-9_-]/gi, '-');
-      if (global.perfEnabled === true && typeof global.perfMark === 'function') {
-        global.perfMark('view:' + perfViewName + ':mount-start');
-        if (main && typeof MutationObserver !== 'undefined') {
-          perfObserver = new MutationObserver(function () {
-            if (perfViewMarked || !main.children.length) return;
-            perfViewMarked = true;
-            perfObserver.disconnect();
-            global.perfMark('view:' + perfViewName + ':data-ready');
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () { global.perfMark('view:' + perfViewName + ':rendered'); });
-            });
-          });
-          perfObserver.observe(main, { childList: true, subtree: true });
-        }
-      }
       try {
         if (main) {
           main.setAttribute('aria-busy', 'true');
@@ -306,7 +288,6 @@
         const result = handler(params);
         if (typeof result === 'function') currentCleanup = result;
       } catch (e) {
-        if (perfObserver) perfObserver.disconnect();
         console.error('[router] route mount error', path, e);
         currentCleanup = null;
         if (main) {
