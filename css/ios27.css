@@ -1,13 +1,13 @@
 /* iOS 27 header and control pass. UI-only: no business logic touched. */
 
-/* Header: frosted band with a hard bottom edge (no feathered fade). */
+/* Header: frosted band, stronger blur and a hard bottom edge. */
 header::before{
   bottom:0;
   -webkit-mask-image:none;
   mask-image:none;
   background:color-mix(in srgb, var(--vg-glass-tint) calc(var(--header-progress,0) * 100%), transparent);
-  backdrop-filter:var(--vg-glass-blur);
-  -webkit-backdrop-filter:var(--vg-glass-blur);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
 }
 
 /* Hairline separator under the header, revealed as the page scrolls. */
@@ -18,26 +18,38 @@ header::after{
   right:0;
   bottom:0;
   height:.5px;
-  background:var(--vg-color-divider);
+  background:rgba(0,0,0,.14);
   opacity:clamp(0, calc(var(--header-progress,0) * 4), 1);
   transition:opacity 180ms ease;
   pointer-events:none;
   z-index:-1;
 }
+html[data-theme="dark"] header::after{
+  background:rgba(255,255,255,.16);
+}
 
-/* Circular header controls: hairline edge, no drop shadow. */
+/* Floating circular controls: glass body, bright top rim, soft lift shadow. */
 .hdr-btn{
-  background:var(--vg-glass-tint);
-  border:.5px solid rgba(60,60,67,.18);
-  box-shadow:none;
-  -webkit-backdrop-filter:var(--vg-glass-blur);
-  backdrop-filter:var(--vg-glass-blur);
+  background:linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.74) 100%);
+  border:.5px solid rgba(255,255,255,.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(0,0,0,.04),
+    0 0 0 .5px rgba(0,0,0,.08),
+    0 6px 16px rgba(0,0,0,.10);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
 }
 html[data-theme="dark"] .hdr-btn{
-  border-color:rgba(255,255,255,.16);
+  background:linear-gradient(180deg, rgba(120,124,132,.46) 0%, rgba(70,74,82,.36) 100%);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 0 0 .5px rgba(0,0,0,.4),
+    0 8px 22px rgba(0,0,0,.45);
 }
 
-/* Reduced transparency: solid band, separator still visible. */
+/* Reduced transparency: solid surfaces, depth kept through edge and shadow. */
 @media (prefers-reduced-transparency: reduce){
   header::before{
     background:var(--vg-color-surface);
