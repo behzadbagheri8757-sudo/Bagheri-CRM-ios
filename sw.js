@@ -2,7 +2,7 @@
 const SCOPE=self.registration.scope;
 const PREFIX='bagheri:'+encodeURIComponent(SCOPE)+':';
 // BEGIN ASSETS
-const REVISION="190.0-rc3-reports-polish-20261224";
+const REVISION="190.0-rc5-0ff1c351b4899755";
 const PRECACHE_URLS=[
   "css/00-chrome.css",
   "css/10-disclosure.css",
@@ -37,6 +37,7 @@ const PRECACHE_URLS=[
   "js/intelligence/persistence.js",
   "js/intelligence/priority.js",
   "js/intelligence/risk.js",
+  "js/intelligence/sales.js",
   "js/intelligence/seasonality.js",
   "js/intelligence/signals.js",
   "js/intelligence/sku_intelligence.js",
