@@ -1,13 +1,14 @@
-/* Bagheri 190.0 RC5 performance diagnostics. */
+/* Bagheri 190.0 RC1. Regenerate the asset inventory with node tools/shell.cjs. */
 const SCOPE=self.registration.scope;
 const PREFIX='bagheri:'+encodeURIComponent(SCOPE)+':';
 // BEGIN ASSETS
-const REVISION="190.0-rc5-perf1";
+const REVISION="190.0-rc5-f3ab7f92971f9b22";
 const PRECACHE_URLS=[
   "css/00-chrome.css",
   "css/10-disclosure.css",
   "css/app.css",
   "css/ios26.css",
+  "css/ios27.css",
   "css/shamsi-calendar.css",
   "css/visual-grammar-components.css",
   "css/visual-grammar-pages.css",
@@ -46,7 +47,6 @@ const PRECACHE_URLS=[
   "js/models.js",
   "js/nav.js",
   "js/payment-promises.js",
-  "js/perf.js",
   "js/pin-lock.js",
   "js/prospect-core.js",
   "js/prospect-db.js",
