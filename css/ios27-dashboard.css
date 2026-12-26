@@ -1,0 +1,127 @@
+/* iOS 27 — Dashboard-only layer (scoped to #main .dashboard-shell).
+   UI only: no JS, no business logic. Text stays on the system font;
+   Vazirmatn Num continues to render digits via visual-grammar.css.
+   Remove the <link> in index.html to revert. */
+
+/* ---------- Tokens (light) ---------- */
+#main .dashboard-shell{
+  --i27-blue:#0088ff;           /* fills, icons, switches */
+  --i27-blue-text:#1e6ef4;      /* text & links (IC-Light, ≥4.5:1 on white) */
+  --i27-red-text:#e9152d;       /* IC-Light red */
+  --i27-green-text:#008932;     /* IC-Light green */
+  --i27-orange-text:#c55300;    /* IC-Light orange */
+  --i27-label:#000;
+  --i27-label-2:#4d4d52;        /* secondary, solid for contrast */
+  --i27-label-3:#6b6b71;        /* tertiary, meta text (≥4.5:1) */
+  --i27-grouped-bg:#f2f2f7;
+  --i27-card:#ffffff;
+  --i27-sep:rgba(60,60,67,.22);
+  --i27-focus:#1e6ef4;
+  --i27-radius-card:20px;
+  --i27-radius-pill:999px;
+
+  /* Feed the existing --vg-* system so untouched children inherit iOS values */
+  --vg-color-primary:var(--i27-blue-text);
+  --vg-color-text:var(--i27-label);
+  --vg-color-text-secondary:var(--i27-label-2);
+  --vg-color-text-muted:var(--i27-label-3);
+  --vg-color-surface:var(--i27-card);
+  --vg-color-surface-soft:var(--i27-grouped-bg);
+  --vg-color-divider:var(--i27-sep);
+  --vg-color-success:var(--i27-green-text);
+  --vg-color-danger:var(--i27-red-text);
+  --vg-color-warning:var(--i27-orange-text);
+}
+
+/* ---------- Tokens (dark) ---------- */
+:root[data-theme=dark] #main .dashboard-shell{
+  --i27-blue:#0091ff;
+  --i27-blue-text:#5cb8ff;
+  --i27-red-text:#ff6165;
+  --i27-green-text:#4ae968;
+  --i27-orange-text:#ffa056;
+  --i27-label:#ffffff;
+  --i27-label-2:#ebebf5b3;      /* 70% */
+  --i27-label-3:#ebebf599;      /* 60% */
+  --i27-grouped-bg:#000000;
+  --i27-card:#1c1c1e;
+  --i27-sep:rgba(235,235,245,.18);
+  --i27-focus:#5cb8ff;
+}
+
+/* ---------- Layout & surfaces ---------- */
+#main .dashboard-shell{ background:transparent; }
+#main .dashboard-shell .dashboard-block-head{ min-height:44px; }
+
+#main .dashboard-shell .dash-section-label{
+  font-size:15px; font-weight:600; letter-spacing:0;
+  color:var(--i27-label-2);
+}
+#main .dashboard-shell .dash-section-ico{ color:var(--i27-blue-text); }
+
+#main .dashboard-shell :is(.dash-health-surface,.dash-activity,.dash-action-queue,
+  .dash-commitments .cm-cards,.sd-preview,.bp-dashboard-snapshot){
+  background:var(--i27-card);
+  border-radius:var(--i27-radius-card);
+  box-shadow:none;
+  overflow:hidden;
+}
+
+/* Grouped rows: 44pt min height, inset hairline separators */
+#main .dashboard-shell :is(.dash-health-row,.ledger-row,.action-row){
+  min-height:44px;
+  padding-block:11px;
+}
+#main .dashboard-shell :is(.dash-health-row,.ledger-row,.action-row) + :is(.dash-health-row,.ledger-row,.action-row){
+  box-shadow:inset 0 1px 0 var(--i27-sep);
+}
+
+/* ---------- Typography of values ---------- */
+#main .dashboard-shell .dash-health-label{ color:var(--i27-label-2); font-size:16px; }
+#main .dashboard-shell .dash-health-value{ font-weight:600; color:var(--i27-label); }
+#main .dashboard-shell .dash-health-value.debt{ color:var(--i27-red-text); }
+
+/* Links & actions: iOS blue text, 44pt targets */
+#main .dashboard-shell :is(.section-action,.dash-action-toggle,.dash-health-link .dash-health-label){
+  color:var(--i27-blue-text);
+  font-weight:500;
+}
+#main .dashboard-shell .dash-action-toggle{ min-height:44px; background:none; border:0; }
+
+/* Badges: tinted capsules, not solid fills */
+#main .dashboard-shell .dash-risk-badge{
+  display:inline-flex; align-items:center; min-height:24px; padding:0 10px;
+  border-radius:var(--i27-radius-pill);
+  background:color-mix(in srgb, var(--i27-red-text) 14%, transparent);
+  color:var(--i27-red-text); font-size:13px; font-weight:600;
+}
+
+/* ---------- Focus (2px ring, ≥3:1 in every mode) ---------- */
+#main .dashboard-shell :is(a,button,[role=menuitem],[tabindex]):focus-visible{
+  outline:2px solid var(--i27-focus);
+  outline-offset:2px;
+}
+
+/* ---------- Glass: opaque fallback under Reduce Transparency ---------- */
+@media (prefers-reduced-transparency: reduce){
+  #main .dashboard-shell .dash-glass-capsule{
+    background:var(--i27-card) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+}
+
+/* ---------- Increase Contrast ---------- */
+@media (prefers-contrast: more){
+  #main .dashboard-shell{
+    --i27-label-2:#000;
+    --i27-label-3:#2b2b30;
+    --i27-sep:rgba(60,60,67,.6);
+    --i27-blue-text:#1e6ef4;
+  }
+  :root[data-theme=dark] #main .dashboard-shell{
+    --i27-label-2:#ffffff;
+    --i27-label-3:#e5e5ea;
+    --i27-sep:rgba(235,235,245,.5);
+  }
+}
