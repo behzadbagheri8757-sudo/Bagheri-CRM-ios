@@ -2,13 +2,14 @@
 const SCOPE=self.registration.scope;
 const PREFIX='bagheri:'+encodeURIComponent(SCOPE)+':';
 // BEGIN ASSETS
-const REVISION="190.0-rc7-ios27-nav-trigger";
+const REVISION="190.0-rc8-side-drawer";
 const PRECACHE_URLS=[
   "css/00-chrome.css",
   "css/10-disclosure.css",
   "css/app.css",
   "css/ios26.css",
   "css/ios27-dashboard.css",
+  "css/ios27-drawer.css",
   "css/shamsi-calendar.css",
   "css/visual-grammar-components.css",
   "css/visual-grammar-pages.css",
@@ -58,6 +59,7 @@ const PRECACHE_URLS=[
   "js/sw-register.js",
   "js/theme.js",
   "js/ui-detent-sheet.js",
+  "js/ui-side-drawer.js",
   "js/ui-location-sheet.js",
   "js/ui-segmented.js",
   "js/ui.js",
