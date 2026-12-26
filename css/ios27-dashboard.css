@@ -1,3 +1,19 @@
+/* ---------- Shared chrome tokens (tab bar + quick-action trigger) ---------- */
+:root{
+  --i27-blue:#0088ff;
+  --i27-blue-text:#1e6ef4;
+  --i27-label-3:#6b6b71;
+  --i27-card:#ffffff;
+  --i27-sep:rgba(60,60,67,.22);
+}
+:root[data-theme=dark]{
+  --i27-blue:#0091ff;
+  --i27-blue-text:#5cb8ff;
+  --i27-label-3:#ebebf599;
+  --i27-card:#1c1c1e;
+  --i27-sep:rgba(235,235,245,.18);
+}
+
 /* iOS 27 — Dashboard-only layer (scoped to #main .dashboard-shell).
    UI only: no JS, no business logic. Text stays on the system font;
    Vazirmatn Num continues to render digits via visual-grammar.css.
@@ -124,4 +140,49 @@
     --i27-label-3:#e5e5ea;
     --i27-sep:rgba(235,235,245,.5);
   }
+}
+
+/* ---------- Quick-action trigger (dashboard) ---------- */
+#main .dashboard-shell .dash-glass-capsule{
+  border:0.5px solid var(--i27-sep);
+  box-shadow:0 6px 18px rgba(0,0,0,.09), inset 0 1px 0 rgba(255,255,255,.7);
+}
+#main .dashboard-shell .dash-glass-trigger{
+  color:var(--i27-blue-text);
+  font-size:16px;
+  font-weight:600;
+  height:44px;
+}
+#main .dashboard-shell .dash-glass-trigger-ico svg{ stroke:currentColor; }
+#main .dashboard-shell .dash-glass-trigger:active{
+  background:color-mix(in srgb, var(--i27-blue) 16%, transparent);
+}
+#main .dashboard-shell .dash-glass-capsule[data-open="true"] .dash-glass-trigger{
+  color:var(--i27-blue-text);
+}
+
+/* ---------- Tab bar (shared across pages) ---------- */
+html body #bottom-nav.bottom-nav{
+  box-shadow:0 8px 26px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.6);
+  border-color:var(--i27-sep);
+}
+html body #bottom-nav .bottom-nav-item{
+  color:var(--i27-label-3);
+  font-size:11px;
+  font-weight:500;
+  border-radius:999px;
+  transition:background-color 200ms ease, color 200ms ease;
+}
+html body #bottom-nav .bottom-nav-item .bn-ico svg{ stroke:currentColor; }
+html body #bottom-nav .bottom-nav-item.active{
+  color:var(--i27-blue-text);
+  font-weight:600;
+  background:color-mix(in srgb, var(--i27-blue) 14%, transparent);
+  box-shadow:none;
+}
+html body #bottom-nav .bottom-nav-item.active .bn-ico,
+html body #bottom-nav .bottom-nav-item.active .bn-ico .app-icon{ color:var(--i27-blue-text); }
+html body #bottom-nav .bottom-nav-item.active .bn-ico svg{ stroke-width:2; }
+@media (prefers-reduced-motion: reduce){
+  html body #bottom-nav .bottom-nav-item{ transition:none; }
 }
