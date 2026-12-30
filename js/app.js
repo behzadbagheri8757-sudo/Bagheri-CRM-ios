@@ -3478,7 +3478,7 @@ function openInvoiceForm(cid, editInv, opts){
             </div>
             <div class="inv-items-card">
               <div id="items-wrap" class="inv-items">${itemsHtml()}</div>
-              <button type="button" class="inv-add-line" id="add-row"><span class="inv-add-line-icon" aria-hidden="true">+</span> افزودن کالا</button>
+              <button type="button" class="inv-add-line" id="add-row"><span class="inv-add-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span> افزودن کالا</button>
             </div>
           </div>
 
@@ -3835,7 +3835,6 @@ function openInvoiceForm(cid, editInv, opts){
         const layer = document.getElementById('inv-picker-layer');
         if (window.DetentSheet && window.DetentSheet.isOpen() && layer) {
           window.DetentSheet.close('picker-close');
-          if(layer) layer.remove();
           return;
         }
         if(layer) layer.remove();
@@ -3867,9 +3866,10 @@ function openInvoiceForm(cid, editInv, opts){
         prodDropOpenRow = idx;
         window.DetentSheet.open({
           allowNested: true,
+          dismissOnOutside: false,
           compactRatio: 0.40,
           detent: 'compact',
-          headerHtml: '<div class="inv-ds-picker-head"><button type="button" id="inv-picker-back" class="inv-ds-back">بازگشت</button><h3 data-ds-title>انتخاب کالا</h3></div>',
+          headerHtml: '<div class="inv-ds-picker-head"><button type="button" id="inv-picker-back" class="inv-ds-back" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h3 data-ds-title>انتخاب کالا</h3></div>',
           bodyHtml:
             '<div id="inv-picker-layer" class="inv-picker-content">' +
               '<div class="lp-search-row"><div class="field lp-search"><input id="inv-picker-search" type="search" placeholder="جستجوی کالا..." autocomplete="off" aria-label="جستجوی کالا"></div></div>' +
@@ -3918,8 +3918,8 @@ function openInvoiceForm(cid, editInv, opts){
           if(!item) return;
           const row = pickerRow;
           const pid = item.getAttribute('data-pid');
-          closeProductPicker();
           selectProduct(row, pid);
+          closeProductPicker();
         });
         renderPickerList();
       }

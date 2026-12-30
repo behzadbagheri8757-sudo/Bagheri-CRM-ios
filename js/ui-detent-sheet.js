@@ -257,7 +257,9 @@
       S.sheet.classList.remove('is-dragging');
       try { S.sheet.releasePointerCapture(e.pointerId); } catch (_) {}
       var target;
-      if (d.vel > FLICK_VELOCITY) target = d.from === 'expanded' ? 'compact' : 'closed';
+      // A downward flick from compact is not a close gesture. Closing is
+      // reserved for explicit close/back or an enabled outside dismissal.
+      if (d.vel > FLICK_VELOCITY) target = d.from === 'expanded' ? 'compact' : 'compact';
       else if (d.vel < -FLICK_VELOCITY) target = 'expanded';
       else target = nearest(S.offset, geometry());
       if (target === 'closed') close('drag');
@@ -298,6 +300,9 @@
 
   function onOutsidePointer(e) {
     if (S.state !== 'open') return;
+    // Nested invoice pickers sit above an active invoice sheet. Taps on the
+    // underlying invoice must not dismiss the picker unless the caller opts in.
+    if (S.cfg && S.cfg.dismissOnOutside === false) return;
     var t = e.target;
     if (!t || !t.nodeType) return;
     if (S.root.contains(t)) return;
