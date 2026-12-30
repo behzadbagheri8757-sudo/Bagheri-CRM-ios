@@ -1996,3 +1996,29 @@ html #detentRoot .inv-ds-picker-head .inv-ds-back{
   border:0;background:transparent;color:var(--vg-color-primary);font-family:inherit;font-size:13px;font-weight:600;
   padding:8px 4px;min-height:36px;
 }
+
+/* Invoice picker interaction and control polish */
+html #detentRoot .ds-sheet.ds-product-picker .ds-head,
+html #detentRoot .ds-sheet.ds-product-picker .ds-handle-zone{touch-action:none;}
+html #detentRoot .ds-sheet.ds-product-picker .ds-body{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  opacity:1!important;visibility:visible!important;touch-action:pan-y;
+}
+html #detentRoot .ds-sheet.ds-product-picker .inv-picker-content{flex:1 1 auto;min-height:0;}
+html #detentRoot .ds-sheet.ds-product-picker .inv-picker-list{
+  min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+}
+html #detentRoot .inv-ds-picker-head .inv-ds-back{
+  width:38px;height:38px;min-width:38px;display:grid;place-items:center;
+  border:1px solid var(--vg-color-divider);border-radius:50%;
+  background:var(--vg-color-surface-soft);color:var(--vg-color-text);padding:0;
+}
+html #detentRoot .inv-ds-picker-head .inv-ds-back svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+html .inv-add-line{justify-content:flex-start;gap:11px;direction:rtl;text-align:right;}
+html .inv-add-line-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;line-height:0;}
+html .inv-add-line-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+html .inv-qty-stepper{display:inline-flex;align-items:center;gap:6px;direction:ltr;}
+html .inv-qty-stepper .inv-qty-step{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:19px;}
+html .inv-qty-stepper .row-qty{font-size:16px;min-height:36px;text-align:center;font-variant-numeric:tabular-nums;}
+html .inv-price-box .inv-mini-input-price{font-size:16px!important;}
+html #detentRoot .inv-picker-content input{font-size:16px;}
