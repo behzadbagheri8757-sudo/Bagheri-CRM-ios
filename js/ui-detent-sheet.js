@@ -10,7 +10,7 @@
   var CLOSE_MS = 320;         // مدت انیمیشن بسته‌شدن
   var BACK_WAIT_MS = 400;     // مهلت صبر برای popstate بعد از history.back
   var STALE_WINDOW_MS = 1500; // popstate دیرهنگام را در این بازه نادیده بگیر
-  var COMPACT_CAP = 0.55;
+  var COMPACT_CAP = 0.55; // default for existing sheets; callers may request a precise viewport ratio
 
   var reduceMotion = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -135,7 +135,9 @@
 
   function applyCompactSize() {
     var vh = global.innerHeight || document.documentElement.clientHeight || 1;
-    var cap = Math.floor(vh * COMPACT_CAP);
+    var ratio = S.cfg && Number(S.cfg.compactRatio);
+    var hasRatio = ratio > 0 && ratio < 1;
+    var cap = Math.floor(vh * (hasRatio ? ratio : COMPACT_CAP));
     S.head.style.maxHeight = '';
     S.head.style.overflow = '';
     var prevP = S.root.style.getPropertyValue('--ds-p') || '0';
@@ -148,7 +150,9 @@
       natural = cap;
     }
     S.root.style.setProperty('--ds-p', prevP);
-    S.compactPx = natural;
+    // Product picker opts into a 40%-viewport compact detent; other sheets keep
+    // their existing content-sized compact behavior.
+    S.compactPx = hasRatio ? cap : natural;
     document.body.style.setProperty('--ds-foot-h', ac + 'px');
   }
 
@@ -446,7 +450,7 @@
   function open(cfg) {
     cfg = cfg || {};
     build();
-    if (modalVisible()) { if (typeof cfg.onClose === 'function') { try { cfg.onClose('blocked'); } catch (_) {} } return; }
+    if (modalVisible() && !cfg.allowNested) { if (typeof cfg.onClose === 'function') { try { cfg.onClose('blocked'); } catch (_) {} } return; }
     if (S.state === 'open') { replaceContent(cfg); return; }
     if (S.state === 'closing') {
       // شیت قبلی هنوز می‌رود: این درخواست را نگه دار تا کاملاً بسته شود (بدون پرش و بدون محتوای نیمه‌کاره)
