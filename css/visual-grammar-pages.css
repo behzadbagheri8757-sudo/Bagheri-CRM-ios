@@ -1911,3 +1911,88 @@ html[data-theme="dark"] #main .rp-hero-unit,html[data-theme="dark"] #main .rp-ca
 #main .inv-detail .tx-identity .badge.tone-danger{color:var(--hero-debt);}
 #main .inv-detail .tx-identity .badge.tone-success{color:var(--hero-ok);}
 #main .inv-detail .tx-identity .badge.tone-warning{color:#ffd060;}
+
+
+/* ===== فاکتور: انتخاب کالا با شیت detent تو در تو (۴۰٪ / ۹۰٪) ===== */
+html #detentRoot.ds-root{z-index:120;}
+html #detentRoot .ds-sheet.ds-product-picker[data-detent="compact"] .ds-body{
+  opacity:1;visibility:visible;overflow-y:auto;touch-action:pan-y;
+}
+html #detentRoot .ds-sheet.ds-product-picker .ds-head{padding:0 14px 8px;touch-action:pan-y;}
+html #detentRoot .ds-sheet.ds-product-picker .ds-head-main{
+  display:flex;align-items:center;justify-content:center;min-height:42px;
+  padding:5px 52px 8px;border-radius:0;background:transparent;color:var(--vg-color-text);
+  box-shadow:none;
+}
+html #detentRoot .ds-sheet.ds-product-picker .inv-ds-picker-head{display:flex;align-items:center;justify-content:center;width:100%;position:relative;}
+html #detentRoot .ds-sheet.ds-product-picker .inv-ds-picker-head h3{
+  margin:0;font-family:inherit;font-size:16px;font-weight:600;line-height:1.5;color:var(--vg-color-text);text-align:center;
+}
+html #detentRoot .ds-sheet.ds-product-picker .ds-head-tools{margin:0;position:absolute;inset-inline-end:12px;top:12px;z-index:2;}
+html #detentRoot .ds-sheet.ds-product-picker .ds-size{display:none;}
+html #detentRoot .ds-sheet.ds-product-picker .ds-close{
+  width:34px;height:34px;min-width:34px;border-radius:50%;background:var(--vg-color-surface-soft);
+  color:var(--vg-color-text);border:1px solid var(--vg-color-divider);box-shadow:none;
+}
+html #detentRoot .ds-sheet.ds-product-picker .ds-body{
+  padding:4px 12px calc(18px + env(safe-area-inset-bottom,0px));
+}
+html #detentRoot .inv-picker-content{display:flex;flex-direction:column;min-height:100%;gap:0;direction:rtl;}
+html #detentRoot .inv-picker-content .lp-search-row{padding:4px 0 8px;margin:0;flex:0 0 auto;}
+html #detentRoot .inv-picker-content .lp-search input{min-height:44px;border-radius:14px;}
+html #detentRoot .inv-picker-content .chip-row{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;
+  padding:2px 0 8px;margin:0;flex:0 0 auto;
+}
+html #detentRoot .inv-picker-content .chip-row::-webkit-scrollbar{display:none;}
+html #detentRoot .inv-picker-content .chip{white-space:nowrap;flex:0 0 auto;}
+html #detentRoot .inv-picker-list{
+  flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 0 12px;display:flex;flex-direction:column;
+}
+html #detentRoot .inv-picker-colhead{padding:6px 12px 8px;}
+html #detentRoot .inv-picker-list .prod-drop-item{
+  min-height:66px;height:auto;max-height:none;padding:10px 12px;border-radius:0;
+  background:var(--vg-color-surface);border-bottom:1px solid var(--vg-color-divider);
+}
+html #detentRoot .inv-picker-list .prod-drop-item:first-of-type{border-radius:14px 14px 0 0;}
+html #detentRoot .inv-picker-list .prod-drop-item:last-child{border-radius:0 0 14px 14px;}
+html #detentRoot .inv-picker-list .prod-drop-name{font-size:15px;font-weight:600;}
+html #detentRoot .inv-picker-list .prod-drop-stock{font-size:14px;color:var(--vg-color-text-secondary);}
+html #detentRoot .inv-picker-list .prod-drop-item:active{background:var(--vg-color-surface-soft);}
+html #detentRoot .ds-sheet.ds-product-picker[data-detent="expanded"] .ds-body{overflow-y:auto;}
+
+/* ردیف کالا: نام/مبلغ در سطر اول، قیمت واحد قابل ویرایش و تعداد در سطر دوم؛ تماماً RTL */
+html .inv-sheet-v2 .inv-line-main{direction:rtl;justify-content:space-between;gap:8px;}
+html .inv-sheet-v2 .inv-line-view-active .row-product-search.inv-line-name{padding:0 4px 0 34px!important;text-align:right;}
+html .inv-sheet-v2 .inv-line-head-amount{margin-inline-start:auto;direction:rtl;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums;}
+html .inv-sheet-v2 .inv-line-sub-zoho{
+  direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:5px 14px 12px;flex-wrap:wrap;
+}
+html .inv-sheet-v2 .inv-line-sub-zoho .inv-line-field{display:flex;align-items:center;gap:7px;min-width:0;}
+html .inv-sheet-v2 .inv-line-sub-zoho .inv-line-field-label{font-size:11px;color:var(--vg-color-text-muted);white-space:nowrap;}
+html .inv-sheet-v2 .inv-price-box{
+  display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 8px;
+  border:1px solid var(--vg-color-divider);border-radius:11px;background:var(--vg-color-surface);
+}
+html .inv-sheet-v2 .inv-price-box .inv-mini-input-price{
+  width:104px;min-width:104px;height:34px;border:0;background:transparent;
+  text-align:center;padding:2px 0;box-shadow:none;
+}
+html .inv-sheet-v2 .inv-price-box .inv-mini-input-price:focus{border:0;box-shadow:none;outline:0;}
+html .inv-sheet-v2 .inv-price-edit-icon{width:15px;height:15px;flex:0 0 15px;color:var(--vg-color-primary);}
+html .inv-sheet-v2 .inv-line-qty-edit{margin-inline-start:auto;}
+html .inv-sheet-v2 .inv-line-qty-edit .inv-qty-stepper{direction:ltr;}
+html .inv-sheet-v2 .inv-line-qty-edit .inv-mini-input{width:42px;min-width:42px;}
+@media(max-width:390px){
+  html .inv-sheet-v2 .inv-line-sub-zoho{gap:8px;padding-inline:10px;}
+  html .inv-sheet-v2 .inv-price-box .inv-mini-input-price{width:88px;min-width:88px;font-size:13px;}
+  html .inv-sheet-v2 .inv-line-sub-zoho .inv-line-field-label{font-size:10px;}
+}
+
+html #detentRoot .inv-ds-picker-head .inv-ds-back{
+  position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);
+  border:0;background:transparent;color:var(--vg-color-primary);font-family:inherit;font-size:13px;font-weight:600;
+  padding:8px 4px;min-height:36px;
+}
