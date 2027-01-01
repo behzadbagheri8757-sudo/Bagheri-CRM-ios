@@ -3226,11 +3226,13 @@ function openInvoiceForm(cid, editInv, opts){
     const hl = productHint(p.id);
     return `
       <div class="prod-drop-item" data-row="${idx}" data-pid="${esc(p.id)}" role="button" tabindex="0">
+        <span class="prod-drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
         <span class="prod-drop-main">
           <span class="prod-drop-name">${esc(p.name)}</span>
           ${hl.length ? `<span class="prod-drop-hint">${window.BagheriPresent.hintHtml(hl)}</span>` : ''}
         </span>
         <span class="prod-drop-stock">${enToFaDigits(fmtQtyDisplay(p.stockQty||0))}</span>
+        <span class="prod-drop-chevron" aria-hidden="true">›</span>
       </div>
     `;
   }
@@ -3248,19 +3250,21 @@ function openInvoiceForm(cid, editInv, opts){
       let activeHtml = `
         <div class="inv-line-main">
           <input type="text" class="row-product-search inv-line-name" data-row="${idx}" placeholder="انتخاب کالا..." autocomplete="off" readonly value="${label}" inputmode="none" aria-label="${prod?'تغییر کالا':'انتخاب کالا'}">
-          <span class="inv-line-head-amount" style="display:${prod?'':'none'}">${toman(lineAmt)} ت</span>
+           <span class="inv-line-head-amount" style="display:${prod?'':'none'}">${toman(lineAmt)} ت</span>
           ${rows.length>1?`<button type="button" class="inv-line-del row-del" data-row="${idx}" title="حذف این قلم" aria-label="حذف این قلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
           <span class="inv-line-chevron" data-row="${idx}" aria-hidden="true" style="display:${prod?'none':''}">›</span>
           <div class="prod-drop" data-row="${idx}" hidden></div>
         </div>
-        <div class="inv-line-sub inv-line-sub-zoho" data-row="${idx}" style="display:${prod?'flex':'none'}">
-          <div class="inv-line-field inv-line-price-edit">
-            <span class="inv-price-box"><input type="text" inputmode="decimal" data-row="${idx}" class="row-price inv-mini-input inv-mini-input-price" aria-label="قیمت واحد قابل ویرایش" value="${esc(String(priceDisp))}"><span class="inv-line-unit">ت</span><svg class="inv-price-edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
-            <span class="inv-line-field-label">قیمت واحد</span>
-          </div>
-          <div class="inv-line-field inv-line-qty-edit">
-            <span class="inv-line-field-label">تعداد</span>
-            <span class="inv-qty-stepper"><button type="button" class="inv-qty-step" data-row="${idx}" data-step="-1" aria-label="کم کردن تعداد">−</button><input type="text" inputmode="decimal" data-row="${idx}" class="row-qty inv-mini-input" aria-label="تعداد" value="${enToFaDigits(fmtQtyDisplay(r.qty||0))}"><button type="button" class="inv-qty-step" data-row="${idx}" data-step="1" aria-label="اضافه کردن تعداد">+</button></span>
+        <div class="inv-line-sub" data-row="${idx}" style="display:${prod?'flex':'none'}">
+          <div class="inv-line-qtyrate inv-line-fields">
+            <div class="inv-line-field">
+              <span class="inv-line-field-label">تعداد</span>
+              <span class="inv-qty-stepper"><button type="button" class="inv-qty-step" data-row="${idx}" data-step="1" aria-label="اضافه کردن تعداد">+</button><input type="text" inputmode="decimal" data-row="${idx}" class="row-qty inv-mini-input" aria-label="تعداد" value="${enToFaDigits(fmtQtyDisplay(r.qty||0))}"><button type="button" class="inv-qty-step" data-row="${idx}" data-step="-1" aria-label="کم کردن تعداد">−</button></span>
+            </div>
+            <div class="inv-line-field">
+              <span class="inv-line-field-label">قیمت واحد</span>
+              <span class="inv-price-box"><input type="text" inputmode="decimal" data-row="${idx}" class="row-price inv-mini-input inv-mini-input-price" aria-label="قیمت واحد" value="${esc(String(priceDisp))}"><span class="inv-line-unit">ت</span></span>
+            </div>
           </div>
         </div>
         <div class="inv-line-avg-cost${prod && (r.price||0) < rowFifo?' is-below':''}" data-row="${idx}" style="display:${prod?'block':'none'}">${prod?`میانگین خرید: ${toman(rowFifo)} ت`:''}</div>
@@ -3478,7 +3482,7 @@ function openInvoiceForm(cid, editInv, opts){
             </div>
             <div class="inv-items-card">
               <div id="items-wrap" class="inv-items">${itemsHtml()}</div>
-              <button type="button" class="inv-add-line" id="add-row"><span class="inv-add-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span> افزودن کالا</button>
+              <button type="button" class="inv-add-line" id="add-row"><span class="inv-add-line-icon" aria-hidden="true">+</span> افزودن کالا</button>
             </div>
           </div>
 
@@ -3828,98 +3832,56 @@ function openInvoiceForm(cid, editInv, opts){
         if(!box) return;
         const list = pickerItems();
         box.innerHTML = list.length
-          ? '<div class="inv-picker-colhead" aria-hidden="true"><span>کالا</span><span>موجودی</span></div>' + list.map(p=>productDropItemHtml(pickerRow, p)).join('')
+          ? list.map(p=>productDropItemHtml(pickerRow, p)).join('')
           : '<div class="inv-picker-empty">کالایی برای این فیلتر پیدا نشد</div>';
       }
       function closeProductPicker(){
         const layer = document.getElementById('inv-picker-layer');
-        if (window.DetentSheet && window.DetentSheet.isOpen() && layer) {
-          window.DetentSheet.close('picker-close');
-          return;
-        }
         if(layer) layer.remove();
         prodDropOpenRow = null;
         pickerRow = null;
       }
-
-      function openProductDrop(idx){
+      
+function openProductDrop(idx){
         idx = String(idx);
         if(!rows[idx]) return;
-        if(!window.DetentSheet || typeof window.DetentSheet.open !== 'function'){
-          // Safe fallback for builds where the detent engine did not load.
-          closeProductPicker();
-          pickerRow = idx; pickerFilter = 'all'; pickerQuery = '';
-          prodDropOpenRow = idx;
-          const host = document.querySelector('.inv-sheet-v2') || document.querySelector('#modalRoot');
-          if(!host) return;
-          const layer = document.createElement('div');
-          layer.id = 'inv-picker-layer';
-          layer.className = 'inv-picker-layer';
-          layer.innerHTML = '<div class="inv-picker-head"><span class="inv-picker-title">انتخاب کالا</span><button type="button" class="inv-picker-back" id="inv-picker-back">بستن</button></div><div class="lp-search-row"><div class="field lp-search"><input id="inv-picker-search" type="search" placeholder="جستجوی کالا..." autocomplete="off"></div></div><div class="chip-row segmented-control" id="inv-picker-filters"><button type="button" class="chip active" data-pick-filter="all">همه</button><button type="button" class="chip" data-pick-filter="frequent">پرخرید</button><button type="button" class="chip" data-pick-filter="recent">آخرین خرید</button><button type="button" class="chip" data-pick-filter="visit">پیشنهاد ویزیت</button></div><div class="inv-picker-list" id="inv-picker-list"></div>';
-          host.appendChild(layer);
-          bindPickerLayer(layer);
-          return;
-        }
-
         closeProductPicker();
         pickerRow = idx; pickerFilter = 'all'; pickerQuery = '';
         prodDropOpenRow = idx;
-        window.DetentSheet.open({
-          allowNested: true,
-          dismissOnOutside: false,
-          compactRatio: 0.40,
-          detent: 'compact',
-          headerHtml: '<div class="inv-ds-picker-head"><button type="button" id="inv-picker-back" class="inv-ds-back" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h3 data-ds-title>انتخاب کالا</h3></div>',
-          bodyHtml:
-            '<div id="inv-picker-layer" class="inv-picker-content">' +
-              '<div class="lp-search-row"><div class="field lp-search"><input id="inv-picker-search" type="search" placeholder="جستجوی کالا..." autocomplete="off" aria-label="جستجوی کالا"></div></div>' +
-              '<div class="chip-row segmented-control" id="inv-picker-filters">' +
-                '<button type="button" class="chip active" data-pick-filter="all">همه</button>' +
-                '<button type="button" class="chip" data-pick-filter="frequent">پرخرید</button>' +
-                '<button type="button" class="chip" data-pick-filter="recent">آخرین خرید</button>' +
-                '<button type="button" class="chip" data-pick-filter="visit">پیشنهاد ویزیت</button>' +
-              '</div>' +
-              '<div class="inv-picker-list" id="inv-picker-list"></div>' +
-            '</div>',
-          actions: [],
-          onChange: function(){
-            const root = document.querySelector('#detentRoot .ds-sheet');
-            if(root) root.classList.add('ds-product-picker');
-          },
-          onClose: function(){
-            const root = document.querySelector('#detentRoot .ds-sheet');
-            if(root) root.classList.remove('ds-product-picker');
-            const layer = document.getElementById('inv-picker-layer');
-            if(layer) layer.remove();
-            prodDropOpenRow = null;
-            pickerRow = null;
-          }
-        });
-        const layer = document.getElementById('inv-picker-layer');
-        if(layer){
-          const back = layer.querySelector('#inv-picker-back');
-          if(back) back.addEventListener('click', closeProductPicker);
-          bindPickerLayer(layer);
-        }
-      }
-
-      function bindPickerLayer(layer){
-        if(!layer) return;
-        const search = layer.querySelector('#inv-picker-search');
-        if(search) search.addEventListener('input', e=>{ pickerQuery = e.target.value; renderPickerList(); });
+        const host = document.querySelector('.inv-sheet-v2') || document.querySelector('#modalRoot');
+        if(!host) return;
+        const layer = document.createElement('div');
+        layer.id = 'inv-picker-layer';
+        layer.className = 'inv-picker-layer';
+        layer.innerHTML =
+          '<div class="inv-picker-head">' +
+            '<button type="button" class="inv-picker-back" id="inv-picker-back">‹ بازگشت</button>' +
+            '<span class="inv-picker-title">انتخاب کالا</span>' +
+            '<span class="inv-picker-spacer" aria-hidden="true"></span>' +
+          '</div>' +
+          '<div class="lp-search-row"><div class="field lp-search"><input id="inv-picker-search" type="search" placeholder="جستجوی کالا..." autocomplete="off"></div></div>' +
+          '<div class="chip-row segmented-control" id="inv-picker-filters">' +
+            '<button type="button" class="chip active" data-pick-filter="all">همه</button>' +
+            '<button type="button" class="chip" data-pick-filter="frequent">پرخرید</button>' +
+            '<button type="button" class="chip" data-pick-filter="recent">آخرین خرید</button>' +
+            '<button type="button" class="chip" data-pick-filter="visit">پیشنهاد ویزیت</button>' +
+          '</div>' +
+          '<div class="inv-picker-list" id="inv-picker-list"></div>';
+        host.appendChild(layer);
+        layer.querySelector('#inv-picker-back').addEventListener('click', closeProductPicker);
+        layer.querySelector('#inv-picker-search').addEventListener('input', e=>{ pickerQuery = e.target.value; renderPickerList(); });
         layer.querySelectorAll('[data-pick-filter]').forEach(btn=>btn.addEventListener('click', ()=>{
           pickerFilter = btn.getAttribute('data-pick-filter');
           layer.querySelectorAll('[data-pick-filter]').forEach(b=>b.classList.toggle('active', b===btn));
           renderPickerList();
         }));
-        const list = layer.querySelector('#inv-picker-list');
-        if(list) list.addEventListener('click', e=>{
+        document.getElementById('inv-picker-list').addEventListener('click', e=>{
           const item = e.target.closest('.prod-drop-item');
           if(!item) return;
           const row = pickerRow;
           const pid = item.getAttribute('data-pid');
-          selectProduct(row, pid);
           closeProductPicker();
+          selectProduct(row, pid);
         });
         renderPickerList();
       }

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var SEG_SELECTOR = '.segmented-control, .gc-seg, .rp-seg, .sd-modes, .bi-switch';
+  var SEG_SELECTOR = '.segmented-control, .gc-seg, .rp-seg, .bp-watch-filters';
 
   function isOn(el) {
     return el.classList.contains('active') ||

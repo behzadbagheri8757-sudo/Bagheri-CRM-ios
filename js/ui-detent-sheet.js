@@ -10,7 +10,7 @@
   var CLOSE_MS = 320;         // مدت انیمیشن بسته‌شدن
   var BACK_WAIT_MS = 400;     // مهلت صبر برای popstate بعد از history.back
   var STALE_WINDOW_MS = 1500; // popstate دیرهنگام را در این بازه نادیده بگیر
-  var COMPACT_CAP = 0.55; // default for existing sheets; callers may request a precise viewport ratio
+  var COMPACT_CAP = 0.55;
 
   var reduceMotion = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -135,9 +135,7 @@
 
   function applyCompactSize() {
     var vh = global.innerHeight || document.documentElement.clientHeight || 1;
-    var ratio = S.cfg && Number(S.cfg.compactRatio);
-    var hasRatio = ratio > 0 && ratio < 1;
-    var cap = Math.floor(vh * (hasRatio ? ratio : COMPACT_CAP));
+    var cap = Math.floor(vh * COMPACT_CAP);
     S.head.style.maxHeight = '';
     S.head.style.overflow = '';
     var prevP = S.root.style.getPropertyValue('--ds-p') || '0';
@@ -150,9 +148,7 @@
       natural = cap;
     }
     S.root.style.setProperty('--ds-p', prevP);
-    // Product picker opts into a 40%-viewport compact detent; other sheets keep
-    // their existing content-sized compact behavior.
-    S.compactPx = hasRatio ? cap : natural;
+    S.compactPx = natural;
     document.body.style.setProperty('--ds-foot-h', ac + 'px');
   }
 
@@ -257,9 +253,7 @@
       S.sheet.classList.remove('is-dragging');
       try { S.sheet.releasePointerCapture(e.pointerId); } catch (_) {}
       var target;
-      // A downward flick from compact is not a close gesture. Closing is
-      // reserved for explicit close/back or an enabled outside dismissal.
-      if (d.vel > FLICK_VELOCITY) target = d.from === 'expanded' ? 'compact' : 'compact';
+      if (d.vel > FLICK_VELOCITY) target = d.from === 'expanded' ? 'compact' : 'closed';
       else if (d.vel < -FLICK_VELOCITY) target = 'expanded';
       else target = nearest(S.offset, geometry());
       if (target === 'closed') close('drag');
@@ -300,9 +294,6 @@
 
   function onOutsidePointer(e) {
     if (S.state !== 'open') return;
-    // Nested invoice pickers sit above an active invoice sheet. Taps on the
-    // underlying invoice must not dismiss the picker unless the caller opts in.
-    if (S.cfg && S.cfg.dismissOnOutside === false) return;
     var t = e.target;
     if (!t || !t.nodeType) return;
     if (S.root.contains(t)) return;
@@ -327,7 +318,7 @@
             '<div class="ds-head-main"></div>' +
             '<div class="ds-head-tools">' +
               '<button type="button" class="ds-size ds-sr" aria-expanded="false" aria-label="بزرگ‌تر یا کوچک‌تر کردن پنجره">بزرگ‌تر</button>' +
-              '<button type="button" class="ds-close" aria-label="بستن">' +'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +'</button>' +
+              '<button type="button" class="ds-close" aria-label="بستن">×</button>' +
             '</div>' +
           '</div>' +
           '<div class="ds-body"></div>' +
@@ -455,7 +446,7 @@
   function open(cfg) {
     cfg = cfg || {};
     build();
-    if (modalVisible() && !cfg.allowNested) { if (typeof cfg.onClose === 'function') { try { cfg.onClose('blocked'); } catch (_) {} } return; }
+    if (modalVisible()) { if (typeof cfg.onClose === 'function') { try { cfg.onClose('blocked'); } catch (_) {} } return; }
     if (S.state === 'open') { replaceContent(cfg); return; }
     if (S.state === 'closing') {
       // شیت قبلی هنوز می‌رود: این درخواست را نگه دار تا کاملاً بسته شود (بدون پرش و بدون محتوای نیمه‌کاره)
