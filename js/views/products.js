@@ -102,7 +102,7 @@
         : '';
       const totalVal = rows.reduce(function (t, x) { return t + (x.val || 0); }, 0);
       sumEl.innerHTML =
-        '<span class="lp-count">' + enToFaDigits(String(rows.length)) + ' کالا<br>' +
+        '<span class="lp-count">' + enToFaDigits(String(rows.length)) + ' کالا<span class="lp-sep" aria-hidden="true">·</span>' +
         toman(totalVal) + ' ت ارزش</span>' + flagHtml;
     }
 

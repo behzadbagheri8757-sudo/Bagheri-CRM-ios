@@ -75,19 +75,21 @@
   }
 
   function bindQuickActions(root) {
+    // Dispose the previous body-level dock before querying the freshly rendered one.
+    if (global.__dashGlassCapsuleCleanup) {
+      var previousCleanup = global.__dashGlassCapsuleCleanup;
+      global.__dashGlassCapsuleCleanup = null;
+      previousCleanup();
+    }
     const capsule = root.querySelector('.dash-glass-capsule');
     if (!capsule) return;
     const trigger = capsule.querySelector('.dash-glass-trigger');
     const actions = capsule.querySelector('.dash-glass-actions');
-    if (global.__dashGlassCapsuleCleanup) global.__dashGlassCapsuleCleanup();
 
     /* Dim overlay lives on <body>, not inside the dock, so no transformed ancestor
        can clip it. Its bottom edge stops at the tab bar, so the bar is never dimmed. */
     const overlay = root.querySelector('.dash-qa-overlay');
     if (!overlay) return;
-    const dock=capsule.closest('.dash-quick-actions-dock');
-    if(!dock)return;
-    document.body.appendChild(dock);
 
     function haptic() {
       try { if (typeof navigator.vibrate === 'function') navigator.vibrate(10); } catch (_e) {}
@@ -161,13 +163,14 @@
     if (window.visualViewport) window.visualViewport.addEventListener('scroll', onScroll, { passive: true });
 
     global.__dashGlassCapsuleCleanup = function () {
-      dock.remove();
-      global.__dashGlassCapsuleCleanup=null;
       document.removeEventListener('click', onDocumentClick, true);
       document.documentElement.classList.remove('qa-menu-open');
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
       if (window.visualViewport) window.visualViewport.removeEventListener('scroll', onScroll);
+      // The dock is portalled to <body>; remove it with the dashboard lifecycle.
+      var dock = document.querySelector('body > .dash-quick-actions-dock');
+      if (dock) dock.remove();
     };
   }
 
@@ -176,7 +179,7 @@
      come from calculateAllCustomerActions() as-is. This function only
      looks up the customer's name (read-only) and renders the existing
      dashboard-block/ledger-row markup used elsewhere on this page. */
-  function todaysActionsHtml(ctx,picks) {
+  function todaysActionsHtml(ctx) {
     // Prefer unified queue; fall back to legacy customer-only actions.
     let items = [];
     try {
@@ -190,22 +193,13 @@
         });
       }
     } catch (e) { return ''; }
-    if(picks.length){
-      const lookup=new Map(picks.map(r=>[r.id,r]));
-      const seen=new Set(items.map(a=>a.customerId));
-      items=items.map(a=>SalesDesk.present(a,lookup.get(a.customerId)));
-      for(const row of picks)if(!seen.has(row.id)&&row.kind!=='review')items.push(SalesDesk.present(null,row));
-      const order=a=>a.type==='prospect'?2:a.actionType==='payment_followup'||a.urgency==='critical'?0:
-        lookup.get(a.customerId)?.kind==='due'?1:a.actionType==='investigate'?3:2;
-      items.sort((a,b)=>order(a)-order(b));
-    }
     if (!items.length) {
       return '<div class="dashboard-block">' +
         dashSectionHead(dashboardIcon('actions',20), 'کارهای پیشنهادی امروز', '', '') +
         '<div class="dash-activity">' +
           '<div class="empty" style="padding:18px 8px;text-align:center;">' +
             '<div style="font-weight:600;color:var(--vg-color-text);margin-bottom:4px;">امروز کار ضروری نداری</div>' +
-            '<div class="sub">وضعیت مشتری‌ها و پتانسیل‌ها تحت کنترل است.</div>' +
+            '<div class="sub" style="opacity:.85;">وضعیت مشتری‌ها و پتانسیل‌ها تحت کنترل است.</div>' +
           '</div>' +
         '</div></div>';
     }
@@ -306,13 +300,10 @@
      the full Watch List (#/watches). Per-occurrence rendering now lives
      in js/views/watches.js (WatchesView / WatchDetailView), which reads
      the same existing public Watch API used below. */
-  function watchSummaryHtml(ctx,picks) {
+  function watchSummaryHtml(ctx) {
     var rows = [];
     try { rows = typeof getActiveWatchOccurrences === 'function' ? (getActiveWatchOccurrences() || []) : []; } catch (e) { rows = []; }
-    const active=picks.filter(r=>r.kind!=='review');
-    const preview='<div class="dashboard-block sd-preview">'+dashSectionHead(dashboardIcon('actions',20),'فروش و پیگیری','#/watches','مشاهده همه')+
-      '<a class="sd-lead" href="#/watches"><strong>'+enToFaDigits(active.length)+' مشتری برای اقدام</strong><div>'+esc(active.length?active[0].name+' · '+active[0].title:enToFaDigits(picks.length)+' مورد برای بررسی')+'</div></a></div>';
-    if (!rows.length) return preview;
+    if (!rows.length) return '';
     var allActiveCount = rows.length;   /* full count, before the top-2 slice */
     rows = rows.slice().sort(function (a, b) {
       var rank = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -350,10 +341,10 @@
         '<span class="bp-dashboard-watch-reason">' + esc(body(o)) + '</span>' +
         '</span><span class="bp-dashboard-watch-severity bp-sev-' + esc(sev) + '">' + esc(sevLabel) + '</span></a>';
     }).join('');
-    return preview+'<details class="sd-old"><summary>هشدارهای فعال · '+enToFaDigits(total)+'</summary><div class="dashboard-block bp-dashboard-watch-block">' +
-      dashSectionHead(dashboardIcon('actions',20), 'هشدارهای زودهنگام', '#/watches?filter=all', 'همه ' + enToFaDigits(total) + ' مورد') +
+    return '<div class="dashboard-block bp-dashboard-watch-block">' +
+      dashSectionHead(dashboardIcon('actions',20), 'هشدارهای زودهنگام', '#/watches', 'همه ' + enToFaDigits(total) + ' مورد') +
       '<div class="bp-dashboard-watch-list">' + cards + '</div>' +
-      '</div></details>';
+      '</div>';
   }
 
   function dashboardAlertBar(ctx) {
@@ -687,10 +678,8 @@
          Data sources, helpers, IDs, and event bindings are unchanged. */
      const alertBar = dashboardAlertBar(ctx);
     const todaySnapshot = todaySnapshotHtml(ctx);
-    let picks=[];
-    try{picks=SalesDesk.current()}catch(e){console.error('sales',e)}
-    const focusActions = todaysActionsHtml(ctx,picks);
-    const watchSummary = watchSummaryHtml(ctx,picks);
+    const focusActions = todaysActionsHtml(ctx);
+    const watchSummary = watchSummaryHtml(ctx);
     const namedOneOffConversions = namedOneOffConversionHtml();
     const activityInvoices = recentInvoicesHtml(ctx);
     const activityVisits = recentVisitsHtml();
@@ -737,7 +726,11 @@
      bindMonthlyTarget(root, function () { renderInto(root, isStale, ctx); });
     bindNamedOneOffDashboard(root);
     bindActionQueueToggle(root);
-    bindQuickActions(root);
+    // Viewport chrome must not live inside the page that the router translates.
+    // A transform on #main otherwise becomes the containing block for position:fixed.
+    var quickDock = root.querySelector('.dash-quick-actions-dock');
+    if (quickDock && quickDock.parentNode !== document.body) document.body.appendChild(quickDock);
+    bindQuickActions(document.body);
     bindAttentionLink(root, ctx);
     if (typeof PromiseUI !== 'undefined') PromiseUI.bindDashboard(root);
     if (typeof DeliveryUI !== 'undefined') DeliveryUI.bindDashboard(root);
@@ -887,9 +880,13 @@
     if (typeof ViewHost !== 'undefined' && ViewHost.setRefresh) refreshToken = ViewHost.setRefresh(refreshDashboard);
     return function unmount() {
       cancelled = true;
-      if(global.__dashGlassCapsuleCleanup)global.__dashGlassCapsuleCleanup();
       if (typeof ViewHost !== 'undefined' && ViewHost.clearRefresh) ViewHost.clearRefresh(refreshToken);
       refreshToken = null;
+      if (global.__dashGlassCapsuleCleanup) {
+        var cleanupQuickActions = global.__dashGlassCapsuleCleanup;
+        global.__dashGlassCapsuleCleanup = null;
+        cleanupQuickActions();
+      }
       if (nav) nav.style.display = '';
       root.innerHTML = '';
     };

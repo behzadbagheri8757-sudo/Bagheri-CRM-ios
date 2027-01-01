@@ -131,11 +131,11 @@
           <span class="badge tone-muted">${esc(typeLabel)}</span>
         </div>
         ${scoreHtml}
-      </div>
-      <details class="tx-details">
+        <details class="tx-details" style="margin-top:10px;">
           <summary>پاسخ‌های فعلی ارزیابی</summary>
           <div class="card evaluation-answers-card" style="margin-top:8px;">${answerRows}</div>
-      </details>
+        </details>
+      </div>
     `;
   }
 
